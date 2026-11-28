@@ -18,8 +18,10 @@ process.env.BOT_NIVEL = NIVEL
 process.env.BOT_DATA = resolve(cache, `data-${NIVEL.toLowerCase()}.json`)
 await build({ input: 'scripts/bot-humo/export-nivel.ts', platform: 'node', logLevel: 'silent', output: { file: resolve(cache, 'export-nivel.mjs'), format: 'esm' } })
 await import(pathToFileURL(resolve(cache, 'export-nivel.mjs')).href)
+await build({ input: 'scripts/bot-humo/scenes-entry.ts', platform: 'node', logLevel: 'silent', output: { file: resolve(cache, `scenes-${NIVEL.toLowerCase()}.mjs`), format: 'esm' } })
+const { SCENES: LIVE_SCENES } = await import(pathToFileURL(resolve(cache, `scenes-${NIVEL.toLowerCase()}.mjs`)).href)
 // Un puerto por nivel: se pueden correr a la vez
-const PORT = { A2: 4181, B1: 4182, B2: 4180 }[NIVEL]
+const PORT = { A2: 4181, B1: 4182, B2: 4180 }[NIVEL] + 10 * Number(process.env.BOT_PARTE ?? 0)
 const server = await preview({ preview: { port: PORT, strictPort: true } })
 const URL0 = `http://localhost:${PORT}/`
 
@@ -121,6 +123,59 @@ async function step() {
     const close = u.buttons.find((b) => /^(Cerrar|Salir)$/.test(b.label) && !b.disabled)
     if (close) { await click(close, 400); return 'diario' }
   }
+  // Reporter: armar la frase indirecta con las fichas, en el orden de la respuesta
+  if (/Cuéntaselo a tus amigos/.test(u.text)) {
+    const t = norm(u.text)
+    const r = (D.reporter ?? []).filter((x) => t.includes(norm(x.quote))).sort((a, b) => b.quote.length - a.quote.length)[0]
+    if (r) {
+      const clear = u.buttons.find((b) => b.label === 'Borrar' && !b.disabled)
+      if (clear) await click(clear, 200)
+      for (const w of r.answer) { await page.getByRole('button', { name: w, exact: true }).first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(150) }
+      const v = await ui(); const go = v.buttons.find((b) => b.label === 'Comprobar' && !b.disabled)
+      if (go) { await click(go, 800); return 'reporter' }
+    }
+  }
+  // The Memory Chest: voltea cartas y recuerda dónde está cada una
+  if (/Candados abiertos/.test(u.text)) {
+    const partner = new Map(); for (const p of D.memPairs ?? []) { partner.set(p.a, p.b); partner.set(p.b, p.a) }
+    const cards = page.locator('[aria-label="Cartas del baúl"] button')
+    const n = await cards.count()
+    const memo = new Map()
+    const read = async (i) => (await cards.nth(i).getAttribute('aria-label')) ?? ''
+    const flip = async (i) => { await cards.nth(i).click({ force: true, timeout: 3000 }).catch(() => {}); await page.waitForTimeout(150); const t = await read(i); memo.set(i, t); return t }
+    for (let guard = 0; guard < 80; guard++) {
+      const live = []
+      for (let i = 0; i < n; i++) if (!(await cards.nth(i).isDisabled())) live.push(i)
+      if (!live.length) break
+      for (const i of [...memo.keys()]) if (!live.includes(i)) memo.delete(i)
+      let a = null, b = null
+      for (const i of memo.keys()) { const j = [...memo.keys()].find((k) => k !== i && memo.get(k) === partner.get(memo.get(i))); if (j !== undefined) { a = i; b = j; break } }
+      if (a === null) {
+        const unk = live.filter((i) => !memo.has(i))
+        if (!unk.length) break
+        a = unk[0]; const ta = await flip(a)
+        const known = [...memo.keys()].find((k) => k !== a && memo.get(k) === partner.get(ta))
+        if (known !== undefined) b = known
+        else { b = unk[1] ?? unk[0]; if (b === a) break; await flip(b); await page.waitForTimeout(1100); continue }
+      }
+      await flip(a); await flip(b); await page.waitForTimeout(1100)
+    }
+    const u2 = await ui(); const ok = u2.buttons.find((b) => b.label === 'Listo'); if (ok) await click(ok, 500)
+    return 'memoria'
+  }
+  // Puzzle de órdenes con botones: DON'T si hace falta, el verbo y la cosa en el dibujo
+  if (/elige el verbo|toca la cosa/i.test(u.text)) {
+    const t = norm(u.text)
+    const st = (D.cmdSteps ?? []).filter((r) => t.includes(norm(r.problem))).sort((a, b) => t.lastIndexOf(norm(b.problem)) - t.lastIndexOf(norm(a.problem)))[0]
+    if (st) {
+      const by = (f) => u.buttons.find((b) => !b.disabled && f(b.label))
+      if (st.negative) { const n = by((l) => l === "DON'T"); if (n) await click(n, 200) }
+      const v = by((l) => l.toLowerCase() === st.verb.toLowerCase())
+      if (v) await click(v, 200)
+      const o = by((l) => l.startsWith(st.object + ' ·'))
+      if (o) { await click(o, 600); return 'orden' }
+    }
+  }
   // Preguntas de hablar: el bot no tiene micrófono
   const nospeak = cs.find((b) => /^No puedo hablar/.test(b.label))
   if (nospeak) { await click(nospeak, 500); return 'hablar-saltada' }
@@ -131,8 +186,8 @@ async function step() {
     if (ex) { await typeAndSend(ex.answer); return 'exam' }
     const cm = D.commands.filter((c) => t.includes(norm(c.problem))).sort((a, b) => b.problem.length - a.problem.length)[0]
     if (cm) { await typeAndSend(cm.answer); return 'command' }
-    const q = findQ(u.text, (q) => (q.kind ?? 'fill') === 'fill' || q.kind === 'order' || q.kind === 'fix')
-    if (q) { await typeAndSend(q.kind === 'order' ? q.options.join(' ') : q.options[q.answer]); return 'write' }
+    const q = findQ(u.text, (q) => (q.kind ?? 'fill') === 'fill' || q.kind === 'order' || q.kind === 'fix' || q.kind === 'speak')
+    if (q) { await typeAndSend(q.kind === 'order' ? q.options.join(' ') : q.kind === 'speak' ? q.options[0] : q.options[q.answer]); return 'write' }
     if (++fieldFails === 3) L(`  [${mission}] CAMPO DE TEXTO SIN RESPUESTA: ${t.slice(-220)}`)
     if (fieldFails >= 3) { await typeAndSend('I think so.'); return 'write?' }
   } else fieldFails = 0
@@ -154,9 +209,9 @@ async function step() {
       const clear = u.buttons.find((b) => b.label === 'Borrar' && !b.disabled)
       if (clear) await click(clear, 200)
       for (const w of plate) {
-        const v = await ui()
-        const b = cands(v).find((b) => low(b.label) === low(w))
-        if (b) await click(b, 150)
+        // Las fichas de la reserva se llaman "Poner X (…)": así no se confunden con las ya puestas (fichas repetidas como "I")
+        await page.locator(`button:not([disabled])[aria-label^="Poner ${w} ("]`).first().click({ force: true, timeout: 3000 }).catch(() => {})
+        await page.waitForTimeout(150)
       }
       const v = await ui()
       const go = v.buttons.find((b) => b.label === 'Traducir' && b.primary && !b.disabled)
@@ -260,17 +315,30 @@ function pendingTask(s, npcId) {
   }
   return null
 }
+const FRIEND_CHAT = { 'b1-12-leo': ['b1-12-leo-lesson', 'b1-12-leo-friend'], 'b1-12-garden-maya': ['b1-12-maya-lesson', 'b1-12-maya-friend'], 'b1-12-special': ['b1-12-special-lesson', 'b1-12-special-friend'] }
 function targets(s, sceneId = s.sceneId) {
   const sc = D.scenes[sceneId]
   if (!sc) return []
   const vis = sc.entities.filter((e) => visible(s, e))
   const out = []
   for (const e of vis) {
-    if (e.type === 'npc') { const t = pendingTask(s, e.id); if (t && !t.blocked) out.push({ e, label: `${e.id} → ${t.id}` }) }
+    if (e.type === 'npc') {
+      const t = pendingTask(s, e.id)
+      if (t && !t.blocked) out.push({ e, label: `${e.id} → ${t.id}` })
+      // B1-12: tras la lección, cada amigo tiene su charla (bandera propia, no es una tarea de NPC_TASKS)
+      else if (FRIEND_CHAT[e.id] && has(s, FRIEND_CHAT[e.id][0]) && !has(s, FRIEND_CHAT[e.id][1]) && !(e.id === 'b1-12-special' && !(has(s, 'b1-12-leo-friend') && has(s, 'b1-12-maya-friend')))) out.push({ e, label: `${e.id} → charla` })
+    }
     else if (e.type === 'enemy' && !s.defeated.includes(e.id)) out.push({ e, label: `enemigo ${e.id}` })
   }
   // primero las tareas, después los enemigos
   return out.sort((a, b) => (a.e.type === 'enemy') - (b.e.type === 'enemy'))
+}
+/** Las puertas de una escena: las fijas (links) y las que dependen de la partida (linkAt) */
+function doorsOf(id, s) {
+  const out = { ...(D.scenes[id]?.links ?? {}) }
+  const live = LIVE_SCENES[id]
+  if (live?.linkAt) for (let y = 0; y < live.map.length; y++) for (let x = 0; x < live.map[y].length; x++) { const l = live.linkAt(x, y, s); if (l) out[`${x},${y}`] = l }
+  return out
 }
 /** La primera puerta (link) del camino hacia la escena más cercana con algo pendiente */
 function nextDoor(s) {
@@ -284,7 +352,7 @@ function nextDoor(s) {
       const l = prev.get(cur)
       return { x: l.x, y: l.y, to: id, type: 'door' }
     }
-    for (const [k, l] of Object.entries(D.scenes[id]?.links ?? {})) {
+    for (const [k, l] of Object.entries(doorsOf(id, s))) {
       if (prev.has(l.sceneId) || !D.scenes[l.sceneId]) continue
       const [x, y] = k.split(',').map(Number)
       prev.set(l.sceneId, { from: id, x, y })

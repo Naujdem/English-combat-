@@ -32,6 +32,22 @@ for (const t of Object.values(NPC_TASKS) as any[]) {
   }
 }
 
+/** Las órdenes del puzzle con botones (A2-09 molino, A2-12 centro de control): verbo, objeto y si lleva DON'T */
+const cmdSteps: { problem: string; verb: string; object: string; negative: boolean }[] = []
+for (const t of Object.values(NPC_TASKS) as any[]) {
+  const room = t.command
+  if (!room || room.mode === 'text') continue
+  for (const st of room.steps) cmdSteps.push({ problem: st.problem.en, verb: st.verb, object: room.objects.find((o: any) => o.id === st.object)?.en ?? st.object, negative: !!st.negative })
+}
+
+/** Parejas del Memory Chest (A2-10): el bot las juega recordando dónde vio cada carta */
+const memPairs: { a: string; b: string }[] = []
+for (const t of Object.values(NPC_TASKS) as any[]) for (const p of t.memory?.pairs ?? []) memPairs.push({ a: p.a, b: p.b })
+
+/** Reporter (B1-14): la frase directa y las fichas de la respuesta en orden */
+const reporter: { quote: string; answer: string[] }[] = []
+for (const t of Object.values(NPC_TASKS) as any[]) for (const r of t.reporter?.rounds ?? []) reporter.push({ quote: r.quote, answer: r.answer })
+
 /** Respuestas de los exámenes (texto y habla) */
 const exams = [
   { ask: B1_EXAM_WRITING.ask, answer: B1_EXAM_WRITING.model },
@@ -96,5 +112,5 @@ const plates = (Object.values(NPC_TASKS) as any[]).flatMap((t) => t.inscriptions
 
 const echoes = Object.values(ENEMIES).filter((e: any) => e.echo).map((e: any) => e.id)
 
-writeFileSync(process.env.BOT_DATA!, JSON.stringify({ radio, facts, plates, echoes, questions: [...QUESTIONS, ...farewells, ...bonuses, ...examChoices], vocab, commands, exams, tasks, npcs, scenes, missions, school }))
+writeFileSync(process.env.BOT_DATA!, JSON.stringify({ radio, reporter, memPairs, cmdSteps, facts, plates, echoes, questions: [...QUESTIONS, ...farewells, ...bonuses, ...examChoices], vocab, commands, exams, tasks, npcs, scenes, missions, school }))
 console.log('preguntas', QUESTIONS.length, 'comandos', commands.length, 'misiones', missions.filter((m) => m.state).length)

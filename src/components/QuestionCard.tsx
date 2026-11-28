@@ -71,6 +71,8 @@ export function QuestionCard({
   const [removed, setRemoved] = useState<number | null>(null)
   const [typed, setTyped] = useState('')
   const [writeError, setWriteError] = useState('')
+  // Sin micrófono (o sin permiso) y sin "No puedo hablar": la frase se puede escribir en vez de decirla
+  const [writeInstead, setWriteInstead] = useState(false)
   const ask = answered === null
   // Se muestra la respuesta correcta: si acertaste, o si fallaste y ya toca explicarla
   const showRight = answered === true || (answered === false && reveal)
@@ -284,6 +286,31 @@ export function QuestionCard({
               No puedo hablar ahora (cambiar de pregunta)
             </button>
           )}
+          {ask && !onSkip && !writeInstead && (
+            <button className="mt-2 w-full text-center text-sm font-semibold text-paper/60 underline underline-offset-4" onClick={() => setWriteInstead(true)}>
+              No puedo hablar ahora (escribir la frase)
+            </button>
+          )}
+          {ask && writeInstead && (
+            <form
+              className="mt-2 flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!typed.trim()) return setWriteError('Escribe la frase primero.')
+                finish([q.options[0], ...(q.alts ?? [])].some((x) => sameAnswer(typed, x)))
+              }}
+            >
+              <input
+                value={typed}
+                onChange={(e) => { setTyped(e.target.value); setWriteError('') }}
+                placeholder="Escribe la frase en inglés"
+                className="min-w-0 flex-1 rounded-lg border-2 border-line bg-panel-2 px-3 py-2 text-base text-paper outline-none focus:border-gold"
+                autoFocus
+              />
+              <button className={btnPrimary} type="submit">Comprobar</button>
+            </form>
+          )}
+          {ask && writeInstead && writeError && <p className="mt-1 text-sm text-[#f3b0b0]">{writeError}</p>}
         </div>
       )}
 
