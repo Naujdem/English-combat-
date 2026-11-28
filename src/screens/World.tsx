@@ -83,6 +83,7 @@ import { useDesktop } from '../game/device'
 import { Achievements } from '../components/Achievements'
 import { ACHIEVEMENTS, achieved } from '../data/collection'
 import { EraExam, EXAMS, type EraId } from '../components/EraExam'
+import { exportSave } from '../game/saveFile'
 
 /** Primera escena de A2 (no está en el mapa del mundo para no cambiar el reloj ni los conteos de A1) */
 const A2_START = 'a2-hospital'
@@ -185,6 +186,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
   const [logros, setLogros] = useState(false)
   const [exam, setExam] = useState<EraId | null>(null)
   const [menu, setMenu] = useState(false)
+  const [copied, setCopied] = useState(false)
   const a2NodeOpen = (n: A2Node) => (teacher || n.open(state)) && !!SCENES[n.sceneId]
   // Nivel del mapa: al terminar A1 se puede elegir entre A1 y A2
   const a2Open = teacher || isA2Unlocked(state)
@@ -372,7 +374,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
   return (
     <div className={`relative mx-auto flex h-full flex-col gap-3 overflow-y-auto px-3 py-3 ${desktop ? 'max-w-5xl' : 'max-w-md'}`}>
       <header className="flex items-center justify-between">
-        <button className={`${btnGhost} relative flex items-center gap-1.5`} onClick={() => setMenu(true)} aria-label={`Menú${menuAlert ? ' (hay cosas nuevas)' : ''}`}>
+        <button className={`${btnGhost} relative flex items-center gap-1.5`} onClick={() => { setCopied(false); setMenu(true) }} aria-label={`Menú${menuAlert ? ' (hay cosas nuevas)' : ''}`}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           Menú
           {menuAlert && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-gold" />}
@@ -724,6 +726,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
                 <MenuRow icon="📊" stack title="Mi progreso" sub="Aciertos por tema" onClick={() => go(() => setProgress(true))} />
               </div>
               <MenuRow icon="★" title="Logros y álbum" sub={`${ACHIEVEMENTS.filter((a) => achieved(a, state)).length} de ${ACHIEVEMENTS.length} logros`} onClick={() => go(() => setLogros(true))} />
+              <MenuRow icon="💾" title="Guardar copia de la partida" sub={copied ? 'Copia descargada. Para cargarla: pantalla de título › Cargar copia.' : 'Un archivo para no perder tu progreso si cambias de celular'} onClick={() => setCopied(exportSave())} />
               <div className="grid grid-cols-2 gap-2">
                 <MenuRow icon="⚙" stack title="Ajustes" sub="Voz y sonidos" onClick={() => go(() => setSettings(true))} />
                 <MenuRow icon="⏏" stack title="Salir" sub="Pantalla de título" onClick={() => go(onTitle)} />
