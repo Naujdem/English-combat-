@@ -84,8 +84,10 @@ export const B2_11_HERALD: SceneDef = {
     { type: 'npc', id: B2_11_MAYA, x: 15, y: 1 },
     { type: 'npc', id: B2_11_SPECIAL, x: 17, y: 3 },
     { type: 'npc', id: B2_11_LEO, x: 21, y: 4 },
-    { type: 'enemy', id: B2_11_HOLE1, x: 13, y: 1, after: B2_11_CONFESS },
-    { type: 'enemy', id: B2_11_HOLE2, x: 19, y: 1, after: B2_11_HOLE1 },
+    // Los agujeros en las esquinas de la fila de arriba: en (13,1) y (19,1), vencidos, encerraban al jugador entre el
+    // estante y The Spoiler (bot Humo B2)
+    { type: 'enemy', id: B2_11_HOLE1, x: 10, y: 1, after: B2_11_CONFESS },
+    { type: 'enemy', id: B2_11_HOLE2, x: 21, y: 1, after: B2_11_HOLE1 },
     { type: 'enemy', id: B2_11_BOSS, x: 16, y: 1, after: B2_11_HOLE2 },
   ],
   labels: [

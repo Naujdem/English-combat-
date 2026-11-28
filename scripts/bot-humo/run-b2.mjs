@@ -108,7 +108,7 @@ async function step() {
   if (u.field && !u.field.value) {
     const t = norm(u.text)
     const ex = D.exams.find((e) => t.includes(norm(e.ask)))
-    if (ex && /^(Revisar|Responder)/.test(u.buttons.filter((b) => b.primary).map((b) => b.label).join('|') + '|Revisar')) { await typeAndSend(ex.answer); return 'exam' }
+    if (ex) { await typeAndSend(ex.answer); return 'exam' }
     const cm = D.commands.filter((c) => t.includes(norm(c.problem))).sort((a, b) => b.problem.length - a.problem.length)[0]
     if (cm) { await typeAndSend(cm.answer); return 'command' }
     const q = findQ(u.text, (q) => (q.kind ?? 'fill') === 'fill' || q.kind === 'order' || q.kind === 'fix')
@@ -127,7 +127,7 @@ async function step() {
     if (r) { await click(cs.find((b) => b.label === r.options[r.answer]), 600); return 'factcheck' }
   }
   // Inscriptions: armar la frase de la tablilla con sus fichas (sin las de sobra) y leerla
-  if (labels.includes('Leer tu frase')) {
+  if (/glifos/.test(u.text)) {
     const low = (x) => norm(x).toLowerCase()
     const plate = (D.plates ?? []).flat().find((w) => w.every((x) => labels.some((l) => low(l) === low(x))))
     if (plate) {
@@ -139,8 +139,8 @@ async function step() {
         if (b) await click(b, 150)
       }
       const v = await ui()
-      const read = v.buttons.find((b) => b.label === 'Leer tu frase' && !b.disabled)
-      if (read) { await click(read, 900); return 'inscriptions' }
+      const go = v.buttons.find((b) => b.label === 'Traducir' && b.primary && !b.disabled)
+      if (go) { await click(go, 900); return 'inscriptions' }
     }
   }
   // El último botón principal (el de avanzar suele ir abajo; el índice de las lecciones resalta su parte actual arriba)
@@ -345,7 +345,7 @@ async function play(m) {
       const npc = sc?.entities.find((e) => (e.type === 'npc' || e.type === 'interest') && visible(s, e) && !idle.has(e.id) && path(s, e.x, e.y))
       if (npc) { idle.add(npc.id); ts = [{ e: npc, label: `charla con ${npc.id}` }] }
     }
-    if (!ts.length) return `SIN OBJETIVO (nada pendiente en ${s.sceneId}) · abierto: ${s.opened.filter((o) => o.startsWith(m.id)).join(', ')}`
+    if (!ts.length) return `SIN OBJETIVO (nada pendiente en ${s.sceneId}) · abierto: ${s.opened.filter((o) => o.startsWith(m.id)).join(', ')} · vencidos: ${s.defeated.filter((o) => o.startsWith(m.id)).join(', ') || 'ninguno'} · en ${s.pos.x},${s.pos.y}`
     const t = ts[0]
     tries.set(t.label, (tries.get(t.label) ?? 0) + 1)
     if (tries.get(t.label) === 4) L(`  [${m.id}] ${t.label}: 4 intentos sin avanzar · ${norm(u.text).slice(-160)}`)

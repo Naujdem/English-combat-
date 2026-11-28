@@ -34,6 +34,8 @@ const exams = [
   ...B1_EXAM_SPEAKING.map((s) => ({ ask: s.ask, answer: s.model })),
   { ask: B2_EXAM.writing.ask, answer: B2_EXAM.writing.model },
   ...B2_EXAM.speaking.map((s) => ({ ask: s.ask, answer: s.model })),
+  // Las reseñas (Review Writer): su texto modelo
+  ...(Object.values(NPC_TASKS) as any[]).filter((t) => t.review).map((t) => ({ ask: t.review.ask, answer: t.review.model })),
 ]
 
 const tasks = Object.entries(NPC_TASKS).map(([id, t]: [string, any]) => ({ id, npc: t.npc ?? id, done: t.done, requires: t.requires?.id ?? null }))
