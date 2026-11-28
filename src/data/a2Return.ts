@@ -176,7 +176,7 @@ export const A2_RETURN_ENEMIES: Record<string, EnemyDef> = {
         topics: ['future-plans'],
         kinds: ['fill', 'fix', 'order', 'listen'],
         tags: ['a2-control-boss'],
-        line: { text: 'And one day, when someone needs you… will you speak? Or will you stay silent?', es: 'Y un día, cuando alguien te necesite… ¿vas a hablar? ¿O te vas a quedar callado?' },
+        line: { text: 'And one day, when someone needs you… will you speak? Or will you stay silent?', es: 'Y un día, cuando alguien te necesite… ¿vas a hablar? ¿O te vas a quedar {h:callado|callada}?' },
       },
     ],
     // La misma sombra de A1: abrigo oscuro, la cara en penumbra

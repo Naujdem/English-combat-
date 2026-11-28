@@ -173,7 +173,7 @@ export const NPCS: Record<string, { name: string; look: SpriteLook; doneLine?: L
     name: 'Mrs. Higgins',
     // La maestra de 1996: la lista de asistencia (was / were)
     look: { shirt: '#7a4fa3', hair: '#8b5a2b', skin: '#f1c27d', gender: 'female' },
-    doneLine: { text: 'My attendance book was a disaster. Now it is perfect! Thank you, dear.', es: 'Mi lista de asistencia era un desastre. ¡Ahora está perfecta! Gracias, querido.' },
+    doneLine: { text: 'My attendance book was a disaster. Now it is perfect! Thank you, dear.', es: 'Mi lista de asistencia era un desastre. ¡Ahora está perfecta! Gracias, {h:querido|querida}.' },
   },
   tina: {
     name: 'Tina',
@@ -683,7 +683,7 @@ export const NPCS: Record<string, { name: string; look: SpriteLook; doneLine?: L
     name: '',
     look: { shirt: '#5d8fd4', hair: '#1f1f1f', skin: '#e0ac69' },
     interest: true,
-    doneLine: { text: 'You were so calm on the phone. I was very scared.', es: 'Estuviste muy tranquilo al teléfono. Yo estaba muy asustado.' },
+    doneLine: { text: 'You were so calm on the phone. I was very scared.', es: 'Estuviste muy {h:tranquilo|tranquila} al teléfono. Yo estaba muy {i:asustado|asustada}.' },
   },
   // ── Misión secundaria Make a Wish (casa de Leo y jardín): Leo (sala y jardín), Maya, la mamá de Leo y la persona especial ──
   'a2-s3-leo': {

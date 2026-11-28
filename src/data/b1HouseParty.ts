@@ -137,10 +137,10 @@ export const B1_S3_ENEMIES: Record<string, EnemyDef> = {
     zone: 'recepcion',
     look: { shirt: '#e0a526', hair: '#2b2b33', skin: '#c68642', gender: 'male' },
     before: [
-      { text: "You're Jeison's neighbour, aren't you? I'm Juan, his cousin. Let's play a game!", es: 'Eres el vecino de Jeison, ¿cierto? Soy Juan, su primo. ¡Juguemos!' },
+      { text: "You're Jeison's neighbour, aren't you? I'm Juan, his cousin. Let's play a game!", es: 'Eres {h:el vecino|la vecina} de Jeison, ¿cierto? Soy Juan, su primo. ¡Juguemos!' },
       { text: "I say a sentence, you finish it. If you lose, we'll just play again!", es: 'Yo digo una frase y tú la terminas. ¡Si pierdes, jugamos otra vez!' },
     ],
-    after: [{ text: "You win! You're good at this, aren't you?", es: '¡Ganaste! Eres bueno en esto, ¿cierto?' }],
+    after: [{ text: "You win! You're good at this, aren't you?", es: '¡Ganaste! Eres {h:bueno|buena} en esto, ¿cierto?' }],
     freed: { text: "Great party, isn't it?", es: 'Gran fiesta, ¿cierto?' },
   },
 }

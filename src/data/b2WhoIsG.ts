@@ -239,7 +239,7 @@ export const B2_11_FACT_CHECK: FactCheckContent = {
 /** La noche de cine en la sala común (MemoryScript, escucha): Marisol propone la película; el protagonista se queda callado */
 export const B2_11_MOVIE_SCRIPT: ScriptLine[] = [
   { who: 'narrator', text: '(The common room of the residence. Marisol has a big bowl of popcorn and the remote control.)', es: '(La sala común de la residencia. Marisol tiene un tazón grande de palomitas y el control remoto.)' },
-  { who: 'narrator', text: 'Marisol: You look tired. Everybody looks tired! Movie night. No excuses.', es: 'Marisol: Te ves cansado. ¡Todos se ven cansados! Noche de cine. Sin excusas.' },
+  { who: 'narrator', text: 'Marisol: You look tired. Everybody looks tired! Movie night. No excuses.', es: 'Marisol: Te ves {h:cansado|cansada}. ¡Todos se ven cansados! Noche de cine. Sin excusas.' },
   { who: 'narrator', text: 'Marisol: I chose a thriller: "Last Train to Yesterday". A man travels back in time to stop an accident.', es: 'Marisol: Escogí un thriller: "Last Train to Yesterday". Un hombre viaja al pasado para evitar un accidente.' },
   { who: 'narrator', text: "Marisol: It's a bit slow at first, but it's well worth watching. And the ending is spine-chilling.", es: 'Marisol: Es un poco lenta al principio, pero vale mucho la pena. Y el final pone los pelos de punta.' },
   { who: 'narrator', text: '(The film starts. The man had been planning the trip for years. But when he arrived in the past, the accident had already happened.)', es: '(Empieza la película. El hombre llevaba años planeando el viaje. Pero cuando llegó al pasado, el accidente ya había ocurrido.)' },

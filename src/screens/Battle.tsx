@@ -616,7 +616,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
       if (left <= 0) window.setTimeout(() => win(), 700)
       else if (enemy.phases && phaseAt(left) !== phaseAt(battle.enemyHp)) {
         const line = enemy.phases[phaseAt(left)].line
-        if (line) setInterlude(line)
+        if (line) setInterlude(fillDeep(line, state))
       }
       return
     }

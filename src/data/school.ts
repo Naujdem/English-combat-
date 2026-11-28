@@ -116,7 +116,7 @@ export const SCHOOL_ENEMIES: Record<string, EnemyDef> = {
       { text: 'Mr. Grimm gave me a piece of the key. It is MY prize, because I am the best player here!', es: 'El profesor Grimm me dio un pedazo de la llave. ¡Es MI premio, porque soy el mejor jugador de aquí!' },
     ],
     after: [
-      { text: 'Wow, you are strong! OK, you are a good player too.', es: '¡Guau, eres fuerte! Bueno, tú también eres buen jugador.' },
+      { text: 'Wow, you are strong! OK, you are a good player too.', es: '¡Guau, eres fuerte! Bueno, tú también eres {h:buen jugador|buena jugadora}.' },
       { text: "Here is my piece of the key. And take this sports shirt. Let's play football after class!", es: 'Aquí está mi pedazo de la llave. Y toma esta camiseta deportiva. ¡Juguemos fútbol después de clase!' },
     ],
     freed: { text: 'My team is the best! Do you want to play with us?', es: '¡Mi equipo es el mejor! ¿Quieres jugar con nosotros?' },
@@ -131,8 +131,8 @@ export const SCHOOL_ENEMIES: Record<string, EnemyDef> = {
     kinds: ['fill', 'fix', 'order', 'listen', 'write'],
     look: { shirt: '#3b9d5d', hair: '#2d2d3a', skin: '#e0ac69' },
     before: [
-      { text: "OK, trainer mode! I'm your sparring partner. Don't worry, it's just practice.", es: '¡Bien, modo entrenador! Soy tu compañero de práctica. Tranquilo, es solo práctica.' },
-      { text: 'Answer my questions about greetings and introductions. Ready? Go!', es: 'Responde mis preguntas sobre saludos y presentaciones. ¿Listo? ¡Vamos!' },
+      { text: "OK, trainer mode! I'm your sparring partner. Don't worry, it's just practice.", es: '¡Bien, modo entrenador! Soy tu compañero de práctica. {h:Tranquilo|Tranquila}, es solo práctica.' },
+      { text: 'Answer my questions about greetings and introductions. Ready? Go!', es: 'Responde mis preguntas sobre saludos y presentaciones. ¿{h:Listo|Lista}? ¡Vamos!' },
     ],
     after: [
       { text: 'Wow! You are a fast learner!', es: '¡Guau! ¡Aprendes rápido!' },
@@ -270,7 +270,7 @@ export const BOSS_REQUIREMENTS: Requirement[] = [
     name: 'el juego de Ben (en el patio)',
     line: {
       text: 'Stop! One ball or many balls? You are not ready for my exam. Go to the patio and play with Ben!',
-      es: '¡Alto! ¿Una pelota o varias pelotas? No estás listo para mi examen. ¡Ve al patio y juega con Ben!',
+      es: '¡Alto! ¿Una pelota o varias pelotas? No estás {h:listo|lista} para mi examen. ¡Ve al patio y juega con Ben!',
     },
   },
   {

@@ -668,7 +668,7 @@ export function interestFriend(interest: Interest, heroName = ''): FriendDef {
       {
         requires: 'to-be',
         text: 'Are you a good student?',
-        es: '¿Eres buen estudiante?',
+        es: '¿Eres {h:buen estudiante|buena estudiante}?',
         options: [
           { text: 'Yes, I am a good student!', reply: 'Me too! Ha ha.', es: '¡Yo también! Ja, ja.', effect: 2 },
           { text: "I'm not sure...", reply: 'You are smart, I think.', es: 'Creo que eres inteligente.', effect: 1 },
@@ -735,7 +735,7 @@ export function interestFriend(interest: Interest, heroName = ''): FriendDef {
         es: '¿Alguna vez te has peleado con un buen amigo?',
         options: [
           { text: 'Yes, once. But we talked and made up.', reply: 'Talking always helps.', es: 'Hablar siempre ayuda.', effect: 2 },
-          { text: "No, never. I'm quite easy-going.", reply: 'Easy-going... yes, I can see that!', es: 'Tranquilo... sí, ¡se nota!', effect: 1 },
+          { text: "No, never. I'm quite easy-going.", reply: 'Easy-going... yes, I can see that!', es: '{h:Tranquilo|Tranquila}... sí, ¡se nota!', effect: 1 },
           { text: 'Yes, but we made down the next day.', reply: 'Ha ha, we made UP. Made up = friends again!', es: 'Ja, ja, we made UP. ¡Made up = amigos otra vez!', effect: 0 },
           nonsense('My friend is a cloud.', "A cloud? I don't understand.", '¿Una nube? No entiendo.'),
         ],
