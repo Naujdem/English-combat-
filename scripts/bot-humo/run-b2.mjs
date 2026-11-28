@@ -116,6 +116,33 @@ async function step() {
     if (++fieldFails === 3) L(`  [${mission}] CAMPO DE TEXTO SIN RESPUESTA: ${t.slice(-220)}`)
     if (fieldFails >= 3) { await typeAndSend('I think so.'); return 'write?' }
   } else fieldFails = 0
+  // Fact Check (Herald): ¿el borrador es fiel? y, si no, la versión correcta
+  if (labels.includes('Es fiel') && labels.includes('No es fiel')) {
+    const t = norm(u.text)
+    const r = (D.facts ?? []).filter((f) => t.includes(norm(f.draft))).sort((a, b) => b.draft.length - a.draft.length)[0]
+    if (r) { await click(cs.find((b) => b.label === (r.faithful ? 'Es fiel' : 'No es fiel')), 600); return 'factcheck' }
+  }
+  {
+    const r = (D.facts ?? []).find((f) => f.options.length && f.options.every((o) => labels.includes(o)))
+    if (r) { await click(cs.find((b) => b.label === r.options[r.answer]), 600); return 'factcheck' }
+  }
+  // Inscriptions: armar la frase de la tablilla con sus fichas (sin las de sobra) y leerla
+  if (labels.includes('Leer tu frase')) {
+    const low = (x) => norm(x).toLowerCase()
+    const plate = (D.plates ?? []).flat().find((w) => w.every((x) => labels.some((l) => low(l) === low(x))))
+    if (plate) {
+      const clear = u.buttons.find((b) => b.label === 'Borrar' && !b.disabled)
+      if (clear) await click(clear, 200)
+      for (const w of plate) {
+        const v = await ui()
+        const b = cands(v).find((b) => low(b.label) === low(w))
+        if (b) await click(b, 150)
+      }
+      const v = await ui()
+      const read = v.buttons.find((b) => b.label === 'Leer tu frase' && !b.disabled)
+      if (read) { await click(read, 900); return 'inscriptions' }
+    }
+  }
   // El último botón principal (el de avanzar suele ir abajo; el índice de las lecciones resalta su parte actual arriba)
   const prim = cs.filter((b) => b.primary && !/^(Comprobar|Escribir|Enviar|Responder|Revisar)$/.test(b.label)).pop()
   if (prim && !(primRep >= 3 && lastSig === prim.label + '|' + norm(u.text).slice(-300))) {
@@ -296,7 +323,7 @@ async function play(m) {
     }
     if (s.screen === 'world' || s.screen === 'title') return `salió a "${s.screen}" sin cerrar la misión`
     // Una ventana abierta sin nada que tocar todavía (alguien está escribiendo, una animación): esperar
-    if (s.screen !== 'battle' && !cands(u).length && u.buttons.some((b) => /^(Salir|Saltar guía|Después)$/.test(b.label))) {
+    if (s.screen !== 'battle' && !cands(u).length && !(u.field && !u.field.value) && u.buttons.some((b) => /^(Salir|Saltar guía|Después)$/.test(b.label))) {
       if (++waits > 60) return `ESPERANDO SIN FIN: ${norm(u.text).slice(-200)}`
       await page.waitForTimeout(500)
       continue

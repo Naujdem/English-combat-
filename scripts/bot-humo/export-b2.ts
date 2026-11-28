@@ -62,7 +62,12 @@ const farewells = Object.values(ENEMIES).filter((e: any) => e.farewell).map((e: 
 /** Las preguntas de reading y listening de los exámenes de B1 y B2 */
 const examChoices = [B1_EXAM_READING, B1_EXAM_LISTENING, B2_EXAM.reading, B2_EXAM.listening].flatMap((p) => p.questions.map((q) => ({ prompt: q.q, options: q.options, answer: q.answer, kind: 'fill' })))
 
+/** Fact Check (Herald): cada ronda con su borrador, si es fiel y la versión correcta */
+const facts = (Object.values(NPC_TASKS) as any[]).flatMap((t) => t.factcheck?.rounds ?? []).map((r: any) => ({ draft: r.draft, faithful: r.faithful, options: r.options ?? [], answer: r.answer ?? -1 }))
+/** Inscriptions: las frases de cada tablilla (todas las salas), en orden */
+const plates = (Object.values(NPC_TASKS) as any[]).flatMap((t) => t.inscriptions?.plates ?? []).map((p: any) => [p.words, ...(p.alt ?? [])])
+
 const echoes = Object.values(ENEMIES).filter((e: any) => e.echo).map((e: any) => e.id)
 
-writeFileSync(process.env.BOT_DATA!, JSON.stringify({ echoes, questions: [...QUESTIONS, ...farewells, ...examChoices], vocab, commands, exams, tasks, npcs, scenes, missions, school }))
+writeFileSync(process.env.BOT_DATA!, JSON.stringify({ facts, plates, echoes, questions: [...QUESTIONS, ...farewells, ...examChoices], vocab, commands, exams, tasks, npcs, scenes, missions, school }))
 console.log('preguntas', QUESTIONS.length, 'comandos', commands.length, 'misiones', missions.filter((m) => m.state).length)
