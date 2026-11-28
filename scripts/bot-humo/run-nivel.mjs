@@ -1,8 +1,8 @@
-// Bot "Humo" · B2: juega solo cada misión de B2 desde su atajo del modo profesor y lista los fallos. Sin IA ni internet.
+// Bot "Humo" · A2, B1 y B2: juega solo cada misión del nivel desde su atajo del modo profesor y lista los fallos. Sin IA ni internet.
 // Busca en el mapa el siguiente personaje con una tarea pendiente (o el siguiente enemigo), camina hasta él y responde
 // con el banco de preguntas; lo que no está en el banco (charlas sin castigo, sellos, perros…) lo prueba hasta acertar.
-// Uso: npm run build && npm run bot:b2
-//   BOT_PARTE=1..4 (1: misiones 1-4 + Fusion Night · 2: 5-8 + Paws Debate · 3: 9-12 + A Year Abroad · 4: 13-14)
+// Uso: npm run build && npm run bot:a2 (o bot:b1, bot:b2)
+//   BOT_PARTE=1..4 (cuatro grupos de misiones por nivel, ver PARTS)
 //   BOT_MISION=b2-13 (solo una) · CHROME_PATH=/ruta/a/chrome si no hay Chromium de Playwright
 import { chromium } from 'playwright'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -13,11 +13,15 @@ import { preview } from 'vite'
 
 const cache = resolve('node_modules/.cache/bot-humo')
 mkdirSync(cache, { recursive: true })
-process.env.BOT_DATA = resolve(cache, 'data-b2.json')
-await build({ input: 'scripts/bot-humo/export-b2.ts', platform: 'node', logLevel: 'silent', output: { file: resolve(cache, 'export-b2.mjs'), format: 'esm' } })
-await import(pathToFileURL(resolve(cache, 'export-b2.mjs')).href)
-const server = await preview({ preview: { port: 4180, strictPort: true } })
-const URL0 = 'http://localhost:4180/'
+const NIVEL = (process.argv[2] ?? process.env.BOT_NIVEL ?? 'B2').toUpperCase()
+process.env.BOT_NIVEL = NIVEL
+process.env.BOT_DATA = resolve(cache, `data-${NIVEL.toLowerCase()}.json`)
+await build({ input: 'scripts/bot-humo/export-nivel.ts', platform: 'node', logLevel: 'silent', output: { file: resolve(cache, 'export-nivel.mjs'), format: 'esm' } })
+await import(pathToFileURL(resolve(cache, 'export-nivel.mjs')).href)
+// Un puerto por nivel: se pueden correr a la vez
+const PORT = { A2: 4181, B1: 4182, B2: 4180 }[NIVEL]
+const server = await preview({ preview: { port: PORT, strictPort: true } })
+const URL0 = `http://localhost:${PORT}/`
 
 const D = JSON.parse(readFileSync(process.env.BOT_DATA, 'utf8'))
 const norm = (s) => s.replace(/_{2,}/g, '?').replace(/\s+/g, ' ').trim()
@@ -26,7 +30,11 @@ const BANK = D.questions
 const en2es = new Map(D.vocab.map(([a, b]) => [a.toLowerCase(), b.toLowerCase()]))
 const es2en = new Map(D.vocab.map(([a, b]) => [b.toLowerCase(), a.toLowerCase()]))
 
-const PARTS = { 1: ['b2-01', 'b2-02', 'b2-03', 'b2-04', 'b2-s1'], 2: ['b2-05', 'b2-06', 'b2-07', 'b2-08', 'b2-s2'], 3: ['b2-09', 'b2-10', 'b2-11', 'b2-12', 'b2-s3'], 4: ['b2-13', 'b2-14'] }
+const PARTS = {
+  A2: { 1: ['a2-01', 'a2-03', 'a2-04', 'a2-05'], 2: ['a2-06', 'a2-07', 'a2-08', 'a2-09'], 3: ['a2-10', 'a2-11', 'a2-12', 'a2-13'], 4: ['a2-s3', 'a2-s4', 'a2-s5'] },
+  B1: { 1: ['b1-01', 'b1-02', 'b1-03', 'b1-04', 'b1-05'], 2: ['b1-06', 'b1-07', 'b1-08', 'b1-09', 'b1-s1'], 3: ['b1-10', 'b1-11', 'b1-12', 'b1-s2'], 4: ['b1-13', 'b1-14', 'b1-s3'] },
+  B2: { 1: ['b2-01', 'b2-02', 'b2-03', 'b2-04', 'b2-s1'], 2: ['b2-05', 'b2-06', 'b2-07', 'b2-08', 'b2-s2'], 3: ['b2-09', 'b2-10', 'b2-11', 'b2-12', 'b2-s3'], 4: ['b2-13', 'b2-14'] },
+}[NIVEL]
 const only = process.env.BOT_MISION ? [process.env.BOT_MISION] : process.env.BOT_PARTE ? PARTS[process.env.BOT_PARTE] : Object.values(PARTS).flat()
 const MISSIONS = D.missions.filter((m) => only.includes(m.id))
 
@@ -58,7 +66,7 @@ async function ui() {
       b.setAttribute('data-bot', String(i))
       const label = ((b.innerText || '').trim() || b.getAttribute('aria-label') || '?').replace(/\s+/g, ' ').trim()
       const cls = typeof b.className === 'string' ? b.className : ''
-      return { i, label, disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') && !b.hasAttribute('aria-current') }
+      return { i, label, piece: b.getAttribute('data-piece'), disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') && !b.hasAttribute('aria-current') }
     })
     let s = null
     try { s = JSON.parse(localStorage.getItem('english-combat-save-v1')) } catch {}
@@ -101,6 +109,18 @@ async function step() {
   let u = await ui()
   const cs = cands(u)
   const labels = cs.map((b) => b.label)
+  // Fix the Radio: la pieza que pide la instrucción en pantalla
+  if (/Fix the Radio/.test(u.text)) {
+    const t = norm(u.text)
+    const st = (D.radio ?? []).filter((r) => t.includes(norm(r.en))).sort((a, b) => t.lastIndexOf(norm(b.en)) - t.lastIndexOf(norm(a.en)))[0]
+    const b = st && u.buttons.find((b) => b.piece === st.piece)
+    if (b) { await click(b, 500); return 'radio' }
+  }
+  // El diario se abre solo con páginas nuevas: el bot no lo lee, lo cierra
+  if (u.buttons.some((b) => /^Capítulo \d/.test(b.label))) {
+    const close = u.buttons.find((b) => /^(Cerrar|Salir)$/.test(b.label) && !b.disabled)
+    if (close) { await click(close, 400); return 'diario' }
+  }
   // Preguntas de hablar: el bot no tiene micrófono
   const nospeak = cs.find((b) => /^No puedo hablar/.test(b.label))
   if (nospeak) { await click(nospeak, 500); return 'hablar-saltada' }
@@ -153,19 +173,29 @@ async function step() {
     stuck = 0
     return 'prim'
   }
-  // ordenar
+  // ordenar (también "Corrige ordenando": la frase mala está en la pantalla y se arma la buena con fichas)
   if (u.buttons.some((b) => b.label === 'Comprobar') && /Palabras/.test(u.text)) {
     const q = findQ(u.text, (q) => q.kind === 'order')
-    if (q) {
-      for (const w of q.options) {
+    const fx = q ? null : findQ(u.text, (q) => q.kind === 'fix')
+    const target = q ? q.options.join(' ') : fx ? fx.options[fx.answer] : null
+    if (target) {
+      const clear = u.buttons.find((b) => b.label === 'Borrar' && !b.disabled)
+      if (clear) { await click(clear, 150); u = await ui() }
+      // Las fichas pueden tener varias palabras ("checked in"): se toma la ficha que coincide con lo que sigue de la frase
+      let rest = norm(target)
+      let ok = true
+      while (rest) {
         u = await ui()
-        const bs = u.buttons.filter((b) => !b.disabled && b.label === w)
-        if (!bs.length) { L(`  [${mission}] ordenar: no encuentro la palabra "${w}" para: ${q.prompt}`); break }
-        await click(bs[bs.length - 1], 110)
+        const tiles = u.buttons.filter((b) => !b.disabled && !BASE.test(b.label) && !IGN.test(b.label) && b.label !== 'Comprobar' && b.label !== 'Borrar')
+        // la ficha más larga que encaja; si hay dos iguales, la de abajo (las de arriba ya están puestas en la frase)
+        const fit = tiles.filter((b) => rest === b.label || rest.startsWith(b.label + ' ')).sort((a, b) => b.label.length - a.label.length || b.i - a.i)[0]
+        if (!fit) { ok = false; L(`  [${mission}] ordenar: no encuentro la ficha para "${rest.slice(0, 40)}"`); break }
+        await click(fit, 110)
+        rest = rest.slice(fit.label.length).trim()
       }
       u = await ui()
       const c = u.buttons.find((b) => b.label === 'Comprobar' && !b.disabled)
-      if (c) { await click(c, 800); return 'order' }
+      if (ok && c) { await click(c, 800); return 'order' }
     } else L(`  [${mission}] ordenar SIN RESPUESTA EN BANCO: ${norm(u.text).slice(-160)}`)
   }
   // escucha
@@ -230,8 +260,8 @@ function pendingTask(s, npcId) {
   }
   return null
 }
-function targets(s) {
-  const sc = D.scenes[s.sceneId]
+function targets(s, sceneId = s.sceneId) {
+  const sc = D.scenes[sceneId]
   if (!sc) return []
   const vis = sc.entities.filter((e) => visible(s, e))
   const out = []
@@ -241,6 +271,27 @@ function targets(s) {
   }
   // primero las tareas, después los enemigos
   return out.sort((a, b) => (a.e.type === 'enemy') - (b.e.type === 'enemy'))
+}
+/** La primera puerta (link) del camino hacia la escena más cercana con algo pendiente */
+function nextDoor(s) {
+  const prev = new Map([[s.sceneId, null]])
+  const q = [s.sceneId]
+  while (q.length) {
+    const id = q.shift()
+    if (id !== s.sceneId && targets(s, id).length) {
+      let cur = id
+      while (prev.get(cur)?.from !== s.sceneId) cur = prev.get(cur).from
+      const l = prev.get(cur)
+      return { x: l.x, y: l.y, to: id, type: 'door' }
+    }
+    for (const [k, l] of Object.entries(D.scenes[id]?.links ?? {})) {
+      if (prev.has(l.sceneId) || !D.scenes[l.sceneId]) continue
+      const [x, y] = k.split(',').map(Number)
+      prev.set(l.sceneId, { from: id, x, y })
+      q.push(l.sceneId)
+    }
+  }
+  return null
 }
 function path(s, tx, ty) {
   const sc = D.scenes[s.sceneId]
@@ -270,7 +321,7 @@ function path(s, tx, ty) {
 }
 
 const school = D.school
-const EXTRA = { 'b2-s1': 'Fusion Night', 'b2-s2': 'Paws Debate', 'b2-s3': 'A Year Abroad' }
+const EXTRA = { 'b2-s1': 'Fusion Night', 'b2-s2': 'Paws Debate', 'b2-s3': 'A Year Abroad', 'b1-s1': 'Charity Run', 'b1-s2': 'Movie Night', 'b1-s3': 'House Party', 'a2-s3': 'Make a Wish', 'a2-s4': 'Market Day', 'a2-s5': 'A Dinner to Remember' }
 async function play(m) {
   mission = m.id
   if (!m.state) return `sin atajo en el modo profesor`
@@ -285,6 +336,7 @@ async function play(m) {
   tried.clear(); primRep = 0; lastSig = ''; stuck = 0
   const tries = new Map()
   let enterTries = 0
+  let chosen = null
   let waits = 0
   let idleSig = ''
   const idle = new Set()
@@ -295,7 +347,7 @@ async function play(m) {
     const s = u.s
     if (!s) return 'sin partida'
     if (process.env.BOT_DEBUG && n % 40 === 0) L(`  · ${n} ${s.screen} ${s.sceneId} ${s.pos.x},${s.pos.y} · ${s.opened.filter((o) => o.startsWith(m.id)).join(',')} · ${norm(u.text).slice(-140)} · [${cands(u).map((b) => b.label).join('|').slice(0, 160)}]`)
-    if (s.opened.includes(m.close)) {
+    if (has(s, m.close)) {
       // deja terminar lo que se ve (fundido de salida, avisos) antes de pasar a la siguiente
       for (let k = 0; k < 30 && cands(await ui()).length; k++) await step()
       return 'ok'
@@ -305,19 +357,26 @@ async function play(m) {
       if (b && n < 20) { await click(b, 900); continue }
     }
     // En el mapa (al cargar la partida): cerrar el diario si se abrió solo, ir a B2 y tocar el lugar de la misión
-    if (s.screen === 'world' && !s.opened.includes(m.close) && (enterTries++) < 8) {
+    if (s.screen === 'world' && !has(s, m.close) && (enterTries++) < 8) {
       const close = u.buttons.find((b) => b.label === 'Cerrar')
       if (close) { await click(close, 400); continue }
-      const lv = u.buttons.find((b) => b.label === 'Nivel B2')
+      // Ya elegido el lugar: el botón de entrar (A2 y B1 lo piden; B2 entra al tocar el lugar)
+      const enter = chosen && u.buttons.find((b) => !b.disabled && /^(Entrar a|Volver a) /.test(b.label) && b.label.includes(chosen))
+      if (enter) { await click(enter, 1200); continue }
+      const lv = u.buttons.find((b) => b.label === `Nivel ${NIVEL}`)
       if (lv) await click(lv, 300)
-      const num = /^b2-(\d\d)$/.exec(m.id)?.[1]
-      const part = num ? (+num <= 4 ? '1 · Questions' : +num <= 8 ? '2 · Traces' : '3 · Use Your Voice') : 'Extras'
+      const extra = /-s\d$/.test(m.id)
+      const num = extra ? null : +m.id.slice(3)
+      // Número del lugar en el mapa: en A2 el hospital (A2-01/02) es el 1 y A2-03 es el 2…
+      const shown = NIVEL === 'A2' ? (num === 1 ? 1 : num - 1) : num
+      const part = extra ? 'Extras' : NIVEL === 'B2' ? (num <= 4 ? '1 · Questions' : num <= 8 ? '2 · Traces' : '3 · Use Your Voice') : NIVEL === 'B1' ? (num <= 4 ? '1 · Silence' : num <= 8 ? '2 · Underworld' : '3 · Temples and Voices') : `Parte ${num <= 5 ? 1 : num <= 9 ? 2 : 3}`
       const v = await ui()
       const tab = v.buttons.find((b) => b.label === part)
       if (tab) await click(tab, 300)
       const w = await ui()
-      const node = w.buttons.find((b) => (num ? b.label.startsWith(`${+num}. `) : b.label.startsWith(`★. ${EXTRA[m.id]}`)))
-      if (node) await click(node, 1200)
+      const node = w.buttons.find((b) => (extra ? b.label.startsWith(`★. ${EXTRA[m.id]}`) : b.label.startsWith(`${shown}. `)))
+      // El nombre del lugar elegido ("2. Ciudad, Presente" → "Ciudad"): solo se entra con su botón
+      if (node) { chosen = node.label.replace(/^[^.]*\.\s*/, '').split(',')[0]; await click(node, 1200) }
       else L(`  [${m.id}] no encuentro el lugar en el mapa: ${w.buttons.map((b) => b.label).join(' | ').slice(0, 300)}`)
       continue
     }
@@ -338,6 +397,11 @@ async function play(m) {
     let ts = targets(s).filter((t) => (tries.get(t.label) ?? 0) < 4)
     // Sin tarea a la vista: hay charlas que el juego abre al hablarle a alguien (amistad, misiones especiales).
     // Se le habla una vez a cada personaje visible; si nada cambia, la misión no se puede seguir
+    // Nada que hacer aquí, pero sí en otra escena del nivel (el banco, las jaulas…): caminar a la puerta que lleva hacia allá
+    if (!ts.length) {
+      const hop = nextDoor(s)
+      if (hop) ts = [{ e: hop, label: `puerta a ${hop.to}` }]
+    }
     if (!ts.length) {
       const sig = `${s.opened.length}|${s.defeated.length}`
       if (sig !== idleSig) { idleSig = sig; idle.clear() }
@@ -369,5 +433,5 @@ for (const m of MISSIONS) {
 await browser.close()
 await new Promise((r) => server.httpServer.close(r))
 const fallos = log.filter((l) => l.startsWith('✘') || l.startsWith('!!'))
-console.log(fallos.length ? `\nBOT HUMO · B2: ${fallos.length} fallo(s)\n${fallos.join('\n')}` : '\nBOT HUMO · B2: sin fallos')
+console.log(fallos.length ? `\nBOT HUMO · ${NIVEL}: ${fallos.length} fallo(s)\n${fallos.join('\n')}` : `\nBOT HUMO · ${NIVEL}: sin fallos`)
 process.exit(fallos.length ? 1 : 0)

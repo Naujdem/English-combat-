@@ -23,12 +23,15 @@ import { A2_WORKSHOP, A2_04_CLOSE } from '../data/a2Workshop'
 import { A2_LIBRARY, A2_05_CLOSE } from '../data/a2Library'
 import { A2_FARM_PAST, A2_06_CLOSE } from '../data/a2FarmPast'
 import { A2_RACE, A2_07_CLOSE } from '../data/a2Race'
-import { A2_08_CLOSE } from '../data/a2Car'
-import { A2_09_CLOSE } from '../data/a2Mill'
-import { A2_10_CLOSE } from '../data/a2LeoHouse'
-import { A2_11_CLOSE } from '../data/a2Future'
-import { A2_12_CLOSE } from '../data/a2Control'
+import { A2_CAR, A2_08_CLOSE } from '../data/a2Car'
+import { A2_MILL, A2_09_CLOSE } from '../data/a2Mill'
+import { A2_LEO_HOUSE, A2_10_CLOSE } from '../data/a2LeoHouse'
+import { A2_FUTURE, A2_11_CLOSE } from '../data/a2Future'
+import { A2_CONTROL, A2_12_CLOSE } from '../data/a2Control'
 import { A2_RETURN, A2_13_CLOSE } from '../data/a2Return'
+import { A2_PARTY } from '../data/a2Party'
+import { A2_MARKET } from '../data/a2Market'
+import { A2_DINNER } from '../data/a2Dinner'
 import { B1_HOME } from '../data/b1Home'
 import { B1_OPENING, closeId } from '../data/b1World'
 import { B1_02_LANDED, B1_02_LUMEN, B1_02_PRACTICE } from '../data/b1NewCity'
@@ -727,6 +730,10 @@ function a2Start(s: GameState, scene: { id: string; start: { x: number; y: numbe
   }
 }
 
+/** Los cierres de A2 antes de la misión n (3 a 13); 14 = A2 terminado (para los Extras) */
+const A2_UNTIL = (n: number) =>
+  [A2_03_CLOSE, A2_04_CLOSE, A2_05_CLOSE, A2_06_CLOSE, A2_07_CLOSE, A2_08_CLOSE, A2_09_CLOSE, A2_10_CLOSE, A2_11_CLOSE, A2_12_CLOSE, A2_13_CLOSE].slice(0, Math.max(0, n - 3))
+
 PRESETS.push(
   { id: 'a2-01', label: 'A2-01 · Hospital: inicio de A2', apply: (s) => a2Start(s, A2_HOSPITAL, [], []) },
   { id: 'a2-03', label: 'A2-03 · Ciudad: recién llegado', apply: (s) => a2Start(s, A2_CITY, [], [A2_ECHO]) },
@@ -734,6 +741,15 @@ PRESETS.push(
   { id: 'a2-05', label: 'A2-05 · Biblioteca: recién llegado', apply: (s) => a2Start(s, A2_LIBRARY, [A2_03_CLOSE, A2_04_CLOSE], [A2_ECHO]) },
   { id: 'a2-06', label: 'A2-06 · Granja River: recién llegado', apply: (s) => a2Start(s, A2_FARM_PAST, [A2_03_CLOSE, A2_04_CLOSE, A2_05_CLOSE], [A2_ECHO]) },
   { id: 'a2-07', label: 'A2-07 · Hipódromo: recién llegado', apply: (s) => a2Start(s, A2_RACE, [A2_03_CLOSE, A2_04_CLOSE, A2_05_CLOSE, A2_06_CLOSE], [A2_ECHO]) },
+  { id: 'a2-08', label: 'A2-08 · Camino: recién llegado', apply: (s) => a2Start(s, A2_CAR, A2_UNTIL(8), [A2_ECHO]) },
+  { id: 'a2-09', label: 'A2-09 · Molino: recién llegado', apply: (s) => a2Start(s, A2_MILL, A2_UNTIL(9), [A2_ECHO]) },
+  { id: 'a2-10', label: 'A2-10 · Casa de Leo: recién llegado', apply: (s) => a2Start(s, A2_LEO_HOUSE, A2_UNTIL(10), [A2_ECHO]) },
+  { id: 'a2-11', label: 'A2-11 · Ciudad 2056: recién llegado', apply: (s) => a2Start(s, A2_FUTURE, A2_UNTIL(11), [A2_ECHO]) },
+  { id: 'a2-12', label: 'A2-12 · Centro de control: recién llegado', apply: (s) => a2Start(s, A2_CONTROL, A2_UNTIL(12), [A2_ECHO]) },
+  { id: 'a2-13', label: 'A2-13 · Hospital (regreso): recién llegado', apply: (s) => a2Start(s, A2_RETURN, A2_UNTIL(13), [A2_ECHO]) },
+  { id: 'a2-s3', label: 'A2 · Extras: Make a Wish', apply: (s) => a2Start(s, A2_PARTY, A2_UNTIL(14), [A2_ECHO]) },
+  { id: 'a2-s4', label: 'A2 · Extras: Market Day', apply: (s) => a2Start(s, A2_MARKET, A2_UNTIL(14), [A2_ECHO]) },
+  { id: 'a2-s5', label: 'A2 · Extras: A Dinner to Remember', apply: (s) => a2Start(s, A2_DINNER, A2_UNTIL(14), [A2_ECHO]) },
 )
 
 /**

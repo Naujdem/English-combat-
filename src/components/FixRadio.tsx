@@ -187,7 +187,7 @@ export function FixRadio({
         )}
 
         {/* interruptor en la radio (último paso) */}
-        <g {...hit('switch')}>
+        <g {...hit('switch')} data-piece="switch">
           <rect x="94" y="30" width="44" height="30" fill="transparent" />
           <rect x="98" y="38" width="36" height="14" rx="4" fill={playing ? GLOW : '#55606e'} stroke="#2e2620" strokeWidth="2" />
           <rect x={playing ? 118 : 100} y="40" width="14" height="10" rx="2" fill="#f4efe4" />
@@ -206,7 +206,7 @@ export function FixRadio({
         {/* piezas sueltas en la mesa */}
         {loose.map((p, n) =>
           has(p) ? null : (
-            <g key={p} transform={`translate(${BENCH_X[n] ?? 40 + n * 60} 186)`} {...hit(p)} aria-label="Pieza suelta">
+            <g key={p} transform={`translate(${BENCH_X[n] ?? 40 + n * 60} 186)`} {...hit(p)} aria-label="Pieza suelta" data-piece={p}>
               <rect x="-26" y="-26" width="52" height="52" rx="10" fill={wrong === p ? '#c0392b' : '#f2c230'} opacity={wrong === p ? 0.3 : 0.12} />
               <PieceArt piece={p} />
             </g>
