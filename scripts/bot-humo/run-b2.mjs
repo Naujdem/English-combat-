@@ -58,7 +58,7 @@ async function ui() {
       b.setAttribute('data-bot', String(i))
       const label = ((b.innerText || '').trim() || b.getAttribute('aria-label') || '?').replace(/\s+/g, ' ').trim()
       const cls = typeof b.className === 'string' ? b.className : ''
-      return { i, label, disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') }
+      return { i, label, disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') && !b.hasAttribute('aria-current') }
     })
     let s = null
     try { s = JSON.parse(localStorage.getItem('english-combat-save-v1')) } catch {}
@@ -108,7 +108,7 @@ async function step() {
   if (u.field && !u.field.value) {
     const t = norm(u.text)
     const ex = D.exams.find((e) => t.includes(norm(e.ask)))
-    if (ex && /^(Revisar|Responder)/.test(u.buttons.filter((b) => b.primary).map((b) => b.label).join('|') + '|Revisar')) { await typeAndSend(ex.answer); return 'exam' }
+    if (ex) { await typeAndSend(ex.answer); return 'exam' }
     const cm = D.commands.filter((c) => t.includes(norm(c.problem))).sort((a, b) => b.problem.length - a.problem.length)[0]
     if (cm) { await typeAndSend(cm.answer); return 'command' }
     const q = findQ(u.text, (q) => (q.kind ?? 'fill') === 'fill' || q.kind === 'order' || q.kind === 'fix')
@@ -116,6 +116,33 @@ async function step() {
     if (++fieldFails === 3) L(`  [${mission}] CAMPO DE TEXTO SIN RESPUESTA: ${t.slice(-220)}`)
     if (fieldFails >= 3) { await typeAndSend('I think so.'); return 'write?' }
   } else fieldFails = 0
+  // Fact Check (Herald): ¿el borrador es fiel? y, si no, la versión correcta
+  if (labels.includes('Es fiel') && labels.includes('No es fiel')) {
+    const t = norm(u.text)
+    const r = (D.facts ?? []).filter((f) => t.includes(norm(f.draft))).sort((a, b) => b.draft.length - a.draft.length)[0]
+    if (r) { await click(cs.find((b) => b.label === (r.faithful ? 'Es fiel' : 'No es fiel')), 600); return 'factcheck' }
+  }
+  {
+    const r = (D.facts ?? []).find((f) => f.options.length && f.options.every((o) => labels.includes(o)))
+    if (r) { await click(cs.find((b) => b.label === r.options[r.answer]), 600); return 'factcheck' }
+  }
+  // Inscriptions: armar la frase de la tablilla con sus fichas (sin las de sobra) y leerla
+  if (/glifos/.test(u.text)) {
+    const low = (x) => norm(x).toLowerCase()
+    const plate = (D.plates ?? []).flat().find((w) => w.every((x) => labels.some((l) => low(l) === low(x))))
+    if (plate) {
+      const clear = u.buttons.find((b) => b.label === 'Borrar' && !b.disabled)
+      if (clear) await click(clear, 200)
+      for (const w of plate) {
+        const v = await ui()
+        const b = cands(v).find((b) => low(b.label) === low(w))
+        if (b) await click(b, 150)
+      }
+      const v = await ui()
+      const go = v.buttons.find((b) => b.label === 'Traducir' && b.primary && !b.disabled)
+      if (go) { await click(go, 900); return 'inscriptions' }
+    }
+  }
   // El último botón principal (el de avanzar suele ir abajo; el índice de las lecciones resalta su parte actual arriba)
   const prim = cs.filter((b) => b.primary && !/^(Comprobar|Escribir|Enviar|Responder|Revisar)$/.test(b.label)).pop()
   if (prim && !(primRep >= 3 && lastSig === prim.label + '|' + norm(u.text).slice(-300))) {
@@ -296,7 +323,7 @@ async function play(m) {
     }
     if (s.screen === 'world' || s.screen === 'title') return `salió a "${s.screen}" sin cerrar la misión`
     // Una ventana abierta sin nada que tocar todavía (alguien está escribiendo, una animación): esperar
-    if (s.screen !== 'battle' && !cands(u).length && u.buttons.some((b) => /^(Salir|Saltar guía|Después)$/.test(b.label))) {
+    if (s.screen !== 'battle' && !cands(u).length && !(u.field && !u.field.value) && u.buttons.some((b) => /^(Salir|Saltar guía|Después)$/.test(b.label))) {
       if (++waits > 60) return `ESPERANDO SIN FIN: ${norm(u.text).slice(-200)}`
       await page.waitForTimeout(500)
       continue
@@ -318,7 +345,7 @@ async function play(m) {
       const npc = sc?.entities.find((e) => (e.type === 'npc' || e.type === 'interest') && visible(s, e) && !idle.has(e.id) && path(s, e.x, e.y))
       if (npc) { idle.add(npc.id); ts = [{ e: npc, label: `charla con ${npc.id}` }] }
     }
-    if (!ts.length) return `SIN OBJETIVO (nada pendiente en ${s.sceneId}) · abierto: ${s.opened.filter((o) => o.startsWith(m.id)).join(', ')}`
+    if (!ts.length) return `SIN OBJETIVO (nada pendiente en ${s.sceneId}) · abierto: ${s.opened.filter((o) => o.startsWith(m.id)).join(', ')} · vencidos: ${s.defeated.filter((o) => o.startsWith(m.id)).join(', ') || 'ninguno'} · en ${s.pos.x},${s.pos.y}`
     const t = ts[0]
     tries.set(t.label, (tries.get(t.label) ?? 0) + 1)
     if (tries.get(t.label) === 4) L(`  [${m.id}] ${t.label}: 4 intentos sin avanzar · ${norm(u.text).slice(-160)}`)

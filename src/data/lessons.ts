@@ -132,7 +132,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
   ],
 
   'present-simple': [
-    { who: 'leo', text: 'Welcome to my street! Here, people have routines: things they do every day.', es: '¡Bienvenido a mi calle! Aquí la gente tiene rutinas: cosas que hace todos los días.', board: ['Present simple', '= rutinas'] },
+    { who: 'leo', text: 'Welcome to my street! Here, people have routines: things they do every day.', es: '¡{h:Bienvenido|Bienvenida} a mi calle! Aquí la gente tiene rutinas: cosas que hace todos los días.', board: ['Present simple', '= rutinas'] },
     { who: 'leo', text: 'With I, you, we and they, the verb is simple: I get up at seven. We have dinner at eight.', es: 'Con I, you, we y they el verbo va tal cual: Me levanto a las siete. Cenamos a las ocho.', board: ['I / you / we / they + verbo', 'I get up at seven.'] },
     { who: 'board', text: 'We ___ in a small house.', board: ['I / you / we / they + verbo', 'I get up at seven.'], choice: { options: ['live', 'lives', 'living'], answer: 0, tip: 'Con "we" el verbo va sin -s.' } },
     { who: 'leo', text: 'But with HE, SHE and IT, add -S! My dad works. My sister plays the guitar.', es: 'Pero con he, she e it, ¡agrega -s! Mi papá trabaja. Mi hermana toca la guitarra.', board: ['he / she / it + verbo-s', 'My dad works.'], table: {"head": ["Sujeto", "Verbo"], "rows": [["<I> · <you> · <we> · <they>", "[work] · [play]"], ["<he> · <she> · <it>", "[work]{s} · [play]{s}"]]} },
@@ -552,7 +552,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
     { who: 'board', text: 'The jeans are $40, half price. So they are ___.', board: ['How much is it? · How much are they?', 'on sale · 20% off · half price'], choice: { options: ['$20', '$40', '$80'], answer: 0, tip: 'Half price = la mitad: $40 → $20.' } },
     { who: 'leo', text: "And if there's a problem, you can RETURN it. Take the RECEIPT, the paper from the shop. Then say what you want: a REFUND (your money back) or an EXCHANGE (another size or color).", es: 'Y si hay un problema, puedes devolverlo (return). Lleva el recibo (receipt), el papel de la tienda. Luego di qué quieres: un refund (que te devuelvan el dinero) o un exchange (otra talla u otro color).', board: ["I'd like to return this.", 'receipt · refund · exchange'], table: { head: ['Uso', 'Ejemplo'], rows: [['devolver', "<I>'d like to {return} this shirt."], ['problema', "It's [too small]. / It has a hole."], ['dinero', 'Can <I> have a {refund}?'], ['cambio', 'Can <I> {exchange} it for a [bigger] size?']] } },
     { who: 'board', text: 'Have you got the ___? — Yes, here it is.', board: ["I'd like to return this.", 'receipt · refund · exchange'], choice: { options: ['receipt', 'recipe', 'refund'], answer: 0, tip: 'El papel de la compra: receipt. (recipe es una receta de cocina).' } },
-    { who: 'leo', text: "Ready? Practice with me first. Then go and find your friend in the shop. And be careful: sale days are a battlefield!", es: '¿Listo? Primero practica conmigo. Luego busca a tu acompañante en la tienda. Y ten cuidado: ¡los días de rebajas son un campo de batalla!', board: ['try it on · too big · enough', 'How much…? · receipt · refund'] },
+    { who: 'leo', text: "Ready? Practice with me first. Then go and find your friend in the shop. And be careful: sale days are a battlefield!", es: '¿{h:Listo|Lista}? Primero practica conmigo. Luego busca a tu acompañante en la tienda. Y ten cuidado: ¡los días de rebajas son un campo de batalla!', board: ['try it on · too big · enough', 'How much…? · receipt · refund'] },
   ],
   // Misión secundaria "A Dinner to Remember" (Busuu A2 caps. 18 y 27, más much / many): platos, sabores, cantidades y conversación en la mesa
   'food-dinner': [
@@ -566,7 +566,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
     { who: 'leo', text: 'At the table, use HOW questions: How WAS the soup? How OFTEN do you cook? How do you MAKE it?', es: 'En la mesa, usa preguntas con how: ¿Qué tal estuvo la sopa? ¿Con qué frecuencia cocinas? ¿Cómo lo preparas?', board: ['How was…? · How often…? · How do you make…?', 'Could you pass…? · Would you like some more?'] },
     { who: 'leo', text: 'To ask for something: Could you PASS the salt, please? To offer: Would you like some MORE? — Yes, please. / No, thank you, I\'m FULL.', es: 'Para pedir algo: ¿Me pasas la sal, por favor? Para ofrecer: ¿Quieres más? — Sí, por favor. / No, gracias, estoy lleno.', board: ['How was…? · How often…? · How do you make…?', 'Could you pass…? · Would you like some more?'], table: { head: ['Uso', 'Ejemplo'], rows: [['opinión', '{How was} the [soup]? — It was delicious!'], ['frecuencia', '{How often} do <you> cook? — Every Sunday.'], ['receta', '{How do} <you> {make} it?'], ['pedir', '{Could you pass} the [salt], please?'], ['ofrecer', '{Would you like} some more [juice]?']] } },
     { who: 'board', text: 'Would you like some more cake? — No, thank you. I\'m ___.', board: ['How was…? · How often…? · How do you make…?', 'Could you pass…? · Would you like some more?'], choice: { options: ['full', 'hungry', 'thirsty'], answer: 0, tip: "Ya comí suficiente: I'm full." } },
-    { who: 'leo', text: "Ready? Practice with me. Then go to the kitchen: my mom needs help. And don't eat everything before dinner!", es: '¿Listo? Practica conmigo. Luego ve a la cocina: mi mamá necesita ayuda. ¡Y no te comas todo antes de la cena!', board: ['sweet · spicy · fried · roasted', 'How much / many? · Could you pass…?'] },
+    { who: 'leo', text: "Ready? Practice with me. Then go to the kitchen: my mom needs help. And don't eat everything before dinner!", es: '¿{h:Listo|Lista}? Practica conmigo. Luego ve a la cocina: mi mamá necesita ayuda. ¡Y no te comas todo antes de la cena!', board: ['sweet · spicy · fried · roasted', 'How much / many? · Could you pass…?'] },
   ],
   // Amistad en A2 (Busuu A2 caps. 1, 2 y 4): personalidad, familia ampliada y relaciones. Solo para el repaso.
   'people-relationships': [
@@ -627,11 +627,11 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
       table: { rows: [['<The stairs> [were] full of smoke, {so} <we> [used] the fire exit.'], ['<The smoke> [was] thick. {As a result}, <he> [lost] his voice.']] },
     },
     { who: 'board', text: 'The alarm rang, ___ everybody left the building.', board: ['…, so + resultado', 'As a result, + oración'], choice: { options: ['so', 'because of', 'as a result of'], answer: 0, tip: 'Es el resultado: so (así que).' } },
-    { who: 'leo', text: 'Reason: because / because of. Result: so / as a result. Ready to practice?', es: 'Causa: because / because of. Resultado: so / as a result. ¿Listo para practicar?', board: ['because · because of', 'so · as a result'] },
+    { who: 'leo', text: 'Reason: because / because of. Result: so / as a result. Ready to practice?', es: 'Causa: because / because of. Resultado: so / as a result. ¿{h:Listo|Lista} para practicar?', board: ['because · because of', 'so · as a result'] },
   ],
   // B1-02 · A New City: Leo en el aeropuerto, junto a la cinta de equipaje
   'pp-yet-already': [
-    { who: 'leo', text: "We've landed! Welcome to Lumen Bay. Let's find our bags.", es: '¡Aterrizamos! Bienvenido a Lumen Bay. Busquemos nuestras maletas.' },
+    { who: 'leo', text: "We've landed! Welcome to Lumen Bay. Let's find our bags.", es: '¡Aterrizamos! {h:Bienvenido|Bienvenida} a Lumen Bay. Busquemos nuestras maletas.' },
     { who: 'leo', text: "Look at the board. Some things have already happened. Other things haven't happened yet.", es: 'Mira el tablero. Algunas cosas ya pasaron. Otras todavía no.' },
     {
       who: 'board',
@@ -651,7 +651,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
       table: { head: ['Present perfect', 'Past simple'], rows: [['Resultado que importa ahora: <I> [have lost] my bag.', 'Momento terminado: <I> [lost] my bag {yesterday}.']] },
     },
     { who: 'board', text: 'I ___ my passport at the hotel yesterday.', choice: { options: ['left', 'have left', 'has left'], answer: 0, tip: "'yesterday' es un momento terminado: past simple (left)." } },
-    { who: 'leo', text: "Ready? Let's practice, and then we'll find those bags.", es: '¿Listo? Practiquemos y después buscamos esas maletas.' },
+    { who: 'leo', text: "Ready? Let's practice, and then we'll find those bags.", es: '¿{h:Listo|Lista}? Practiquemos y después buscamos esas maletas.' },
   ],
   // B1-02 · A New City: Leo en la oficina del intercambio, después de la agenda de Ms. Haddad
   'futures-b1': [
@@ -682,7 +682,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
     { who: 'board', text: 'The bus is late! OK, I ___ a taxi.', choice: { options: ['will take', 'will to take', 'going to take'], answer: 0, tip: 'Decisión en el momento: will + verbo base.' } },
     { who: 'leo', text: 'So: a plan we decided = going to. A fixed appointment = present continuous. A quick decision or a prediction = will.', es: 'Entonces: un plan decidido = going to. Una cita fija = presente continuo. Una decisión rápida o una predicción = will.' },
     { who: 'board', text: "You are at a café and you suddenly decide to order a coffee. You say: 'I ___ a coffee.'", choice: { options: ['will have', 'am going have', 'have will'], answer: 0, tip: 'Decisión en el momento: will + verbo base.' } },
-    { who: 'leo', text: "Ready? Let's practice, and then we'll find the residence.", es: '¿Listo? Practiquemos y después buscamos la residencia.' },
+    { who: 'leo', text: "Ready? Let's practice, and then we'll find the residence.", es: '¿{h:Listo|Lista}? Practiquemos y después buscamos la residencia.' },
   ],
   // B1-03 · Cuaderno de L, página 1 (recuerdo 3). Pasos 'notebook': se ven como una página del cuaderno (components/LNotebook.tsx)
   'informal-messages': [
@@ -742,7 +742,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
     { who: 'board', text: 'Marisol cleans the kitchen. You ___ clean it.', choice: { options: ["don't have to", "mustn't", 'must'], answer: 0, tip: "No es necesario (pero podrías): don't have to." } },
     { who: 'maya', text: "Compare: mustn't = prohibited. Don't have to = not necessary. Very different!", es: "Compara: mustn't = prohibido. Don't have to = no es necesario. ¡Muy distintos!" },
     { who: 'board', text: "You ___ park here. It's forbidden.", choice: { options: ["mustn't", "don't have to", "aren't have to"], answer: 0, tip: "Prohibido: mustn't." } },
-    { who: 'maya', text: "Ready? Let's practice first. Then we'll find the rules in the contract.", es: '¿Listo? Practiquemos primero. Después buscamos las reglas en el contrato.' },
+    { who: 'maya', text: "Ready? Let's practice first. Then we'll find the rules in the contract.", es: '¿{h:Listo|Lista}? Practiquemos primero. Después buscamos las reglas en el contrato.' },
   ],
   // B1-04 · bloque C (el banco): Maya explica los phrasal verbs y los sustantivos compuestos
   'bank-phrasal': [
@@ -810,7 +810,7 @@ export const LESSONS: Partial<Record<TopicId, LessonStep[]>> = {
   ],
   // B1-06 · First Job, bloque A (refugio Lumen Paws): Ms. Haddad explica el anuncio de empleo
   'work-english': [
-    { who: 'haddad', text: "Welcome to Lumen Paws! I'm Noor Haddad, the coordinator. Let's read our job advert together.", es: '¡Bienvenido a Lumen Paws! Soy Noor Haddad, la coordinadora. Leamos juntos nuestro anuncio de empleo.' },
+    { who: 'haddad', text: "Welcome to Lumen Paws! I'm Noor Haddad, the coordinator. Let's read our job advert together.", es: '¡{h:Bienvenido|Bienvenida} a Lumen Paws! Soy Noor Haddad, la coordinadora. Leamos juntos nuestro anuncio de empleo.' },
     { who: 'board', text: 'Un anuncio tiene: título, About us (quiénes somos), Duties (tareas), Requirements (requisitos), Hours (horario) y How to apply (cómo postularse).' },
     { who: 'haddad', text: 'Duties tell you what you will do. Requirements tell you what you must have.', es: 'Duties dice lo que harás. Requirements dice lo que debes tener.' },
     { who: 'board', text: 'Sustantivo + preposición: experience in animal care, responsible for the dogs, application for a job, interest in animals, reason for the visit.' },

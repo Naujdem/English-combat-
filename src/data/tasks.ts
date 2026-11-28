@@ -586,7 +586,7 @@ NPC_TASKS.higgins = {
   steps: [],
   reward: {
     text: 'Mrs. Higgins: "Thank you, dear! You were a big help."',
-    es: '¡Gracias, querido! Fuiste de gran ayuda.',
+    es: '¡Gracias, {h:querido|querida}! Fuiste de gran ayuda.',
     sub: 'La lista de asistencia está en orden. El director ya no puede decir que no estabas en la lista.',
     say: 'Thank you, dear! You were a big help.',
   },
@@ -3482,7 +3482,7 @@ NPC_TASKS['a2-13-exam'] = {
   steps: [],
   reward: {
     text: 'Leo: "(cough)… Wow. You wrote that… all by yourself."',
-    es: '(tose)… Guau. Escribiste eso… tú solo.',
+    es: '(tose)… Guau. Escribiste eso… {h:tú solo|tú sola}.',
     sub: 'Examen de A2 guardado (también está en el Menú). Habla otra vez con Leo.',
     say: 'All by yourself.',
   },
@@ -4013,7 +4013,7 @@ NPC_TASKS['a2-s5-taste'] = {
   requires: {
     id: 'a2-s5-practice',
     text: 'Mrs. Garcia: "Hello, dear! Talk to Leo first. He wants to teach you something."',
-    es: '¡Hola, querido! Habla primero con Leo. Quiere enseñarte algo.',
+    es: '¡Hola, {h:querido|querida}! Habla primero con Leo. Quiere enseñarte algo.',
     sub: 'Leo está en el comedor.',
   },
   memory: {
@@ -4046,7 +4046,7 @@ NPC_TASKS['a2-s5-christmas'] = {
   requires: {
     id: 'a2-s5-taste',
     text: 'Mrs. Garcia: "First the menu, dear. Then I have a surprise."',
-    es: 'Primero el menú, querido. Luego tengo una sorpresa.',
+    es: 'Primero el menú, {h:querido|querida}. Luego tengo una sorpresa.',
     sub: 'Termina el menú con la señora García.',
   },
   memory: {
@@ -7736,7 +7736,7 @@ NPC_TASKS['b2-s1-words'] = {
   practice: 'food-b2',
   practiceIds: B2_S1_WORDS_IDS,
   coins: 5,
-  requires: { id: 'b2-s1-post', text: 'Welcome!', es: '¡Bienvenido!', sub: 'Primero habla con Mei Lin.' },
+  requires: { id: 'b2-s1-post', text: 'Welcome!', es: '¡{h:Bienvenido|Bienvenida}!', sub: 'Primero habla con Mei Lin.' },
   steps: [],
   reward: { text: "Home-made, slow-cooked, mouth-watering. It's worth trying!", es: 'Casero, a fuego lento, delicioso. ¡Vale la pena probarlo!', sub: 'Lección hecha. Ahora, el menú de la noche.', say: "It's worth trying!" },
 }

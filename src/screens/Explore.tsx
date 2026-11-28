@@ -312,7 +312,11 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         // Los esbirros que vinieron del presente vuelven a su tiempo al ser vencidos
         if (e.type === 'enemy' && ENEMIES[e.id]?.echo && state.defeated.includes(e.id)) return false
         return true
-      }),
+      }).filter((e, _i, shown) =>
+        // Un jefe vencido le deja su casilla a la persona que vuelve a ser ella misma en ese lugar (Oliver en B2-07,
+        // Arturo en B2-09, Esteban en B1-06): si no, al chocar se hablaba con el jefe y la persona quedaba inalcanzable
+        !(e.type === 'enemy' && state.defeated.includes(e.id) && shown.some((o) => o !== e && o.type === 'npc' && o.x === e.x && o.y === e.y)),
+      ),
     [scene, state.defeated, state.opened],
   )
 
@@ -637,6 +641,37 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
     [lf.carrying, onBattle, state, update, partyMissing],
   )
 
+  /** ¿El jugador quedó encerrado en un rincón pequeño, sin salida, por personajes o enemigos vencidos? */
+  const trappedAt = useCallback(
+    (x0: number, y0: number) => {
+      const busy = new Set(alive.map((e) => `${e.x},${e.y}`))
+      const flood = (withEntities: boolean) => {
+        const seen = new Set([`${x0},${y0}`])
+        const q: [number, number][] = [[x0, y0]]
+        let exit = false
+        while (q.length) {
+          const [x, y] = q.shift()!
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + dx
+            const ny = y + dy
+            const k = `${nx},${ny}`
+            if (seen.has(k) || ny < 0 || nx < 0 || ny >= rows || nx >= cols) continue
+            if (withEntities && busy.has(k)) continue
+            if (scene.linkAt?.(nx, ny, state) ?? scene.links?.[k]) { exit = true; continue }
+            if (!walkable(scene.map[ny][nx], doorOpen)) continue
+            seen.add(k)
+            q.push([nx, ny])
+          }
+        }
+        return { size: seen.size, exit }
+      }
+      const now = flood(true)
+      if (now.exit || now.size > 6) return false
+      return flood(false).size > now.size * 2
+    },
+    [alive, cols, doorOpen, rows, scene, state],
+  )
+
   const move = useCallback(
     (dx: number, dy: number) => {
       if (blocked) return
@@ -657,6 +692,13 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         return
       }
       const ent = alive.find((e) => e.x === nx && e.y === ny)
+      // Red de seguridad: si quedaste encerrado en un rincón (un jefe vencido se queda en su casilla y alguien aparece al
+      // lado), puedes pasar por encima de un enemigo vencido o de alguien que ya no tiene nada pendiente contigo
+      if (ent && (ent.type === 'enemy' ? state.defeated.includes(ent.id) : ent.type === 'npc' && !taskOf(ent.id, [...state.opened, ...state.defeated])) && trappedAt(state.pos.x, state.pos.y)) {
+        setMsg(null)
+        update((s) => ({ ...s, pos: { x: nx, y: ny }, facing }))
+        return
+      }
       if (ent) {
         if (facing !== state.facing) update((s) => ({ ...s, facing }))
         interact(ent)
@@ -764,7 +806,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
       const v = VOCAB[c]
       if (v && c !== '#') setMsg({ text: `${v.en[0].toUpperCase()}${v.en.slice(1)}`, sub: `= ${v.es}`, say: v.en })
     },
-    [alive, blocked, cols, doorOpen, interact, lf.carrying, lostOnMap, rows, scene, state, state.facing, state.opened, state.pos.x, state.pos.y, update],
+    [alive, blocked, cols, doorOpen, interact, lf.carrying, lostOnMap, rows, scene, state, trappedAt, state.facing, state.opened, state.pos.x, state.pos.y, update],
   )
 
   useEffect(() => {

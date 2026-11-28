@@ -26,7 +26,7 @@ export const A2_FARM_QUESTIONS: Question[] = [
   { id: 'a2-06-e1', topic: TP, prompt: 'Every year the grandfather ___ the River Race.', options: ['organized', 'organizated', 'organize'], answer: 0, tip: 'Pasado regular: organize + -d = organized.', tags: EP },
   { id: 'a2-06-e2', topic: TP, kind: 'fix', prompt: 'The rider winned the last race.', options: ['The rider won the last race.', 'The rider win the last race.', 'The rider wonned the last race.'], answer: 0, tip: 'win es irregular: win → won.', tags: EP },
   { id: 'a2-06-e3', topic: TP, kind: 'order', prompt: 'El ganador se quedó con el estandarte.', options: ['The', 'winner', 'kept', 'the', 'banner.'], answer: 0, tip: 'keep es irregular: keep → kept.', tags: EP },
-  { id: 'a2-06-e4', topic: TP, prompt: 'Many people ___ to the river every summer.', options: ['came', 'comed', 'come'], answer: 0, tip: 'come es irregular: come → came.', tags: EP },
+  { id: 'a2-06-e4', topic: TP, prompt: 'Years ago, many people ___ to the river every summer.', options: ['came', 'comed', 'come'], answer: 0, tip: 'come es irregular: come → came.', tags: EP },
 
   // ── El eco de la carrera · fase 2: comparativos ──
   { id: 'a2-06-c1', topic: TP, prompt: 'The River Race was ___ than the city race.', options: ['more exciting', 'excitinger', 'more excitinger'], answer: 0, tip: 'Adjetivo largo: more + adjetivo + than.', tags: EC },

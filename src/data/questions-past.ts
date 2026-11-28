@@ -6,7 +6,7 @@ import type { Question } from '../game/types'
  */
 export const PAST_QUESTIONS: Question[] = [
   // ── Was / were ──────────────────────────────────────────
-  { id: 'ww-01', topic: 'was-were', prompt: 'Mr. Grimm ___ a student here.', options: ['was', 'were', 'is'], answer: 0, tip: 'En pasado, con he / she / it: was.', tags: ['aula-vieja'] },
+  { id: 'ww-01', topic: 'was-were', prompt: 'Thirty years ago, Mr. Grimm ___ a student here.', options: ['was', 'were', 'is'], answer: 0, tip: 'En pasado, con he / she / it: was.', tags: ['aula-vieja'] },
   { id: 'ww-02', topic: 'was-were', prompt: 'Yesterday the students ___ in the classroom.', options: ['was', 'were', 'are'], answer: 1, tip: '"The students" son varios (they): were.', tags: ['aula-vieja'] },
   { id: 'ww-03', topic: 'was-were', prompt: 'I ___ tired yesterday.', options: ['were', 'was', 'am'], answer: 1, tip: 'Con I, en pasado: was.', tags: ['patio-viejo'] },
   { id: 'ww-04', topic: 'was-were', prompt: 'You ___ late this morning!', options: ['was', 'were', 'is'], answer: 1, tip: 'Con you, en pasado: were (aunque sea una persona).', tags: ['aula-vieja'] },
@@ -18,7 +18,7 @@ export const PAST_QUESTIONS: Question[] = [
   { id: 'ww-10', topic: 'was-were', prompt: '___ the teacher angry yesterday?', options: ['Were', 'Was', 'Is'], answer: 1, tip: 'Pregunta con he / she: Was...?', tags: ['direccion-vieja'] },
   { id: 'ww-11', topic: 'was-were', prompt: 'Was it cold? — Yes, it ___.', options: ['was', 'were', 'did'], answer: 0, tip: 'Respuesta corta: Yes, it was.', tags: ['patio-viejo'] },
   { id: 'ww-12', topic: 'was-were', prompt: 'Were they happy? — No, they ___.', options: ["wasn't", "weren't", "didn't"], answer: 1, tip: 'Respuesta corta con they: No, they weren\'t.', tags: ['patio-viejo'] },
-  { id: 'ww-13', topic: 'was-were', prompt: 'There ___ a big bell in the yard.', options: ['were', 'was', 'is'], answer: 1, tip: 'Una cosa en pasado: there was.', tags: ['patio-viejo'] },
+  { id: 'ww-13', topic: 'was-were', prompt: 'In 1996, there ___ a big bell in the yard.', options: ['were', 'was', 'is'], answer: 1, tip: 'Una cosa en pasado: there was.', tags: ['patio-viejo'] },
   { id: 'ww-14', topic: 'was-were', prompt: 'In 1996 there ___ twenty students in the class.', options: ['was', 'were', 'are'], answer: 1, tip: 'Varias cosas en pasado: there were.', tags: ['aula-vieja'] },
   { id: 'ww-15', topic: 'was-were', prompt: 'Where ___ you last night?', options: ['was', 'were', 'are'], answer: 1, tip: 'Con you: Where were you...?', tags: ['direccion-vieja'] },
   { id: 'ww-16', topic: 'was-were', prompt: 'My grandpa ___ a teacher thirty years ago.', options: ['was', 'were', 'is'], answer: 0, tip: '"Thirty years ago" (hace treinta años) es pasado: was.', tags: ['direccion-vieja'] },

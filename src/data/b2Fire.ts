@@ -182,7 +182,7 @@ export const B2_13_BOSS_DEF: EnemyDef = {
   phases: [
     { hp: 4, title: 'Escarcha: más vale quedarse', topics: [HB, IT], kinds: ['fill', 'fix', 'listen'], tags: ['b2-13-boss-hb'], line: { text: 'You had better to stay. It\'s time to staying still…', es: 'had better to stay y it\'s time to staying: mal.' } },
     { hp: 4, title: 'Escarcha: todo lo que callaste', topics: ['nd-relative-b2', 'contrast-b2', 'ing-prep-b2', 'narrative-b2', 'fperfect-b2'], kinds: ['fill', 'fix'], tags: ['b2-13-boss-mix'], line: { text: 'Despite of the smoke, nobody will have notice you…', es: 'despite of y will have notice: mal.' } },
-    { hp: 4, title: 'Tu voz', topics: [FI, IT], kinds: canRecognize ? ['speak'] : ['write'], tags: ['b2-13-boss-v'], line: { text: 'Don\'t speak. Stay quiet. Nobody needs your voice…', es: 'No hables. Quédate callado. Nadie necesita tu voz…' } },
+    { hp: 4, title: 'Tu voz', topics: [FI, IT], kinds: canRecognize ? ['speak'] : ['write'], tags: ['b2-13-boss-v'], line: { text: 'Don\'t speak. Stay quiet. Nobody needs your voice…', es: 'No hables. Quédate {h:callado|callada}. Nadie necesita tu voz…' } },
   ],
   onlyTags: true,
   zone: 'pasillo-noche',

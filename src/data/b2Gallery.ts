@@ -91,7 +91,8 @@ export const B2_09_GALLERY: SceneDef = {
     { type: 'npc', id: B2_09_INGRID, x: 19, y: 1 },
     // Al volver de la librería, las estatuas se mueven y Arturo se convierte en The Curator
     { type: 'enemy', id: B2_09_STATUE1, x: 2, y: 1, after: B2_09_ADVERBS },
-    { type: 'enemy', id: B2_09_STATUE2, x: 6, y: 1, after: B2_09_STATUE1 },
+    // La segunda estatua en la esquina: vencida en (6,1) cerraba el único paso entre las dos mitades de la sala (bot Humo B2)
+    { type: 'enemy', id: B2_09_STATUE2, x: 8, y: 1, after: B2_09_STATUE1 },
     { type: 'enemy', id: B2_09_BOSS, x: 5, y: 3, after: B2_09_STATUE2 },
     // Bloque 3: al vencer a The Curator (npcs.ts, after: b2-09-boss), Arturo, Maya y la persona especial en la exposición
     { type: 'npc', id: B2_09_ARTURO_BACK, x: 5, y: 3 },

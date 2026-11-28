@@ -109,7 +109,7 @@ export const A2_RACE_ENEMIES: Record<string, EnemyDef> = {
         topics: [TP],
         kinds: ['fill', 'fix', 'order', 'listen'],
         tags: ['a2-race-boss-mix'],
-        line: { text: 'You speak better now. But can you finish this? This is the most important moment. Are you the best or not?', es: 'Ahora hablas mejor. Pero ¿puedes terminar esto? Este es el momento más importante. ¿Eres el mejor o no?' },
+        line: { text: 'You speak better now. But can you finish this? This is the most important moment. Are you the best or not?', es: 'Ahora hablas mejor. Pero ¿puedes terminar esto? Este es el momento más importante. ¿Eres {h:el mejor|la mejor} o no?' },
       },
     ],
     onlyTags: true,
