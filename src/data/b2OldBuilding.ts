@@ -89,8 +89,9 @@ export const B2_07_OLDTOWN: SceneDef = {
     { type: 'npc', id: B2_07_ROSA, x: 10, y: 2 },
     { type: 'npc', id: B2_07_SAM, x: 8, y: 3 },
     // Bloque 2: la reunión vecinal en el salón (Leo pasa del edificio al salón al terminar la lección de get)
-    { type: 'npc', id: B2_07_LEO_HALL, x: 19, y: 3 },
-    { type: 'npc', id: B2_07_CHAIR, x: 21, y: 1 },
+    // Leo en la primera fila de sillas: en (19,3) tapaba el pasillo de la sala y no se llegaba a la presidenta (bot Humo B2)
+    { type: 'npc', id: B2_07_LEO_HALL, x: 18, y: 2 },
+    { type: 'npc', id: B2_07_CHAIR, x: 20, y: 2 },
     { type: 'npc', id: B2_07_OLIVER, x: 21, y: 3 },
     // Al terminar la reunión, Oliver sale furioso: dos Rent Raisers en la calle y The Developer frente al edificio
     { type: 'enemy', id: B2_07_RAISER1, x: 11, y: 4, after: B2_07_DEBATE },

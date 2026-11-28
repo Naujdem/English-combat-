@@ -89,7 +89,8 @@ export const B2_03_SCHOOL: SceneDef = {
     // Bloque 2: el panel de emergencia del pasillo; las sombras del humo y Panic, que sujeta a tu yo adulto
     { type: 'npc', id: B2_03_PANEL, x: 13, y: 2 },
     { type: 'enemy', id: B2_03_SHADOW1, x: 11, y: 1, after: B2_03_INJURY },
-    { type: 'enemy', id: B2_03_SHADOW2, x: 13, y: 1, after: B2_03_SHADOW1 },
+    // La segunda sombra en la fila del medio: en (13,1) quedaba encerrada entre el cartel, el panel y la escalera (bot Humo B2)
+    { type: 'enemy', id: B2_03_SHADOW2, x: 12, y: 2, after: B2_03_SHADOW1 },
     { type: 'enemy', id: B2_03_BOSS, x: 11, y: 2, after: B2_03_SHADOW2 },
     // Bloque 3: la bombera (aparece al vencer a Panic)
     { type: 'npc', id: B2_03_FIREFIGHTER, x: 14, y: 2 },

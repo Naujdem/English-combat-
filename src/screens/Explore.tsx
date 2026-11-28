@@ -312,7 +312,11 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         // Los esbirros que vinieron del presente vuelven a su tiempo al ser vencidos
         if (e.type === 'enemy' && ENEMIES[e.id]?.echo && state.defeated.includes(e.id)) return false
         return true
-      }),
+      }).filter((e, _i, shown) =>
+        // Un jefe vencido le deja su casilla a la persona que vuelve a ser ella misma en ese lugar (Oliver en B2-07,
+        // Arturo en B2-09, Esteban en B1-06): si no, al chocar se hablaba con el jefe y la persona quedaba inalcanzable
+        !(e.type === 'enemy' && state.defeated.includes(e.id) && shown.some((o) => o !== e && o.type === 'npc' && o.x === e.x && o.y === e.y)),
+      ),
     [scene, state.defeated, state.opened],
   )
 

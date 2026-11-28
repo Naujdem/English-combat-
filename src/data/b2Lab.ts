@@ -55,7 +55,8 @@ const MAP = [
   '#.....q..M..M..#',
   '#.CCC.d........#',
   '#.....q........#',
-  '#O.O..q..p.....#',
+  // El asiento de (3,5) tapaba la puerta del archivo (3,6): ahora está en (5,5) (bot Humo B2)
+  '#O...Oq..p.....#',
   '###d######d#####',
   '#.H.H.q........#',
   '#.....d........#',

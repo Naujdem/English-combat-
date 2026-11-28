@@ -95,7 +95,7 @@ export const B2_08_VOCALIS: SceneDef = {
     { type: 'npc', id: B2_08_CHLOE, x: 13, y: 4 },
     { type: 'npc', id: B2_08_MENSAH, x: 8, y: 4 },
     { type: 'npc', id: B2_08_PODIUM, x: 7, y: 7 },
-    { type: 'enemy', id: B2_08_BOT1, x: 2, y: 9, after: B2_08_LAUNCH },
+    { type: 'enemy', id: B2_08_BOT1, x: 1, y: 9, after: B2_08_LAUNCH },
     { type: 'enemy', id: B2_08_BOT2, x: 13, y: 9, after: B2_08_BOT1 },
     { type: 'enemy', id: B2_08_BOSS, x: 8, y: 9, after: B2_08_BOT2 },
     // Bloque 3: Mensah vuelve a su escritorio (aparece al vencer a The Salesman)
