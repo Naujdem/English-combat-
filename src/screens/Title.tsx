@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../game/types'
 import { SpriteBody } from '../components/Sprite'
 import { btn, btnPrimary } from '../components/ui'
 import { heroLook } from '../game/helpers'
 import { setTeacher, TEACHER_PIN, useTeacher } from '../game/teacher'
+import { canShareSave, exportSave, importSave, shareSave } from '../game/saveFile'
 
 export function Title({ state, onContinue, onNew }: { state: GameState; onContinue: () => void; onNew: () => void }) {
   const hasSave = !!state.hero.name
@@ -23,10 +24,25 @@ export function Title({ state, onContinue, onNew }: { state: GameState; onContin
     window.addEventListener('beforeinstallprompt', onPrompt)
     return () => window.removeEventListener('beforeinstallprompt', onPrompt)
   }, [])
+  // Copia de la partida en un archivo
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [copyMsg, setCopyMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [pendingImport, setPendingImport] = useState<File | null>(null)
+  const share = canShareSave()
+  const doImport = async (file: File) => {
+    setPendingImport(null)
+    try {
+      const name = await importSave(file)
+      setCopyMsg({ ok: true, text: `Partida de ${name} cargada. Abriendo…` })
+      setTimeout(() => window.location.reload(), 700)
+    } catch (e) {
+      setCopyMsg({ ok: false, text: e instanceof Error ? e.message : 'No se pudo cargar la copia.' })
+    }
+  }
   const look = hasSave ? heroLook(state, { book: true }) : { shirt: '#3b6fb6', hair: '#4a2c17', skin: '#f1c27d', cape: '#c0392b', book: true }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 px-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center-safe gap-6 overflow-y-auto px-6 py-6 text-center">
       <svg width="180" height="150" viewBox="0 0 120 100" aria-hidden="true">
         <rect x="10" y="8" width="100" height="44" rx="4" fill="#7a5230" />
         <rect x="14" y="12" width="92" height="36" fill="#2f5d50" />
@@ -61,6 +77,51 @@ export function Title({ state, onContinue, onNew }: { state: GameState; onContin
             </div>
           </div>
         )}
+        <div className="mt-1 rounded-xl border-2 border-line/70 p-3 text-sm">
+          <p className="mb-2 font-semibold text-paper/80">Copia de la partida</p>
+          <p className="mb-2 text-xs text-paper/60">Guárdala para no perder tu progreso si cambias de celular o se borran los datos.</p>
+          <div className="flex flex-wrap gap-2">
+            {hasSave && (
+              <button
+                className={`${btn} flex-1 text-sm`}
+                onClick={() => setCopyMsg(exportSave() ? { ok: true, text: 'Copia descargada. Guárdala en un lugar seguro.' } : { ok: false, text: 'No hay partida guardada todavía.' })}
+              >
+                Guardar copia
+              </button>
+            )}
+            {hasSave && share && (
+              <button className={`${btn} flex-1 text-sm`} onClick={() => void shareSave().then((ok) => ok && setCopyMsg({ ok: true, text: 'Copia enviada.' }))}>
+                Enviar copia
+              </button>
+            )}
+            <button className={`${btn} flex-1 text-sm`} onClick={() => fileRef.current?.click()}>
+              Cargar copia
+            </button>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              if (hasSave) setPendingImport(f)
+              else void doImport(f)
+            }}
+          />
+          {pendingImport && (
+            <div className="anim-fade-in mt-2 rounded-lg border-2 border-danger/60 p-2">
+              <p className="mb-2">La partida de {state.hero.name} se reemplazará por la de la copia. ¿Seguro?</p>
+              <div className="flex gap-2">
+                <button className={`${btn} flex-1 text-sm`} onClick={() => setPendingImport(null)}>Cancelar</button>
+                <button className={`${btn} flex-1 border-danger text-sm`} onClick={() => void doImport(pendingImport)}>Reemplazar</button>
+              </div>
+            </div>
+          )}
+          {copyMsg && <p className={`mt-2 ${copyMsg.ok ? 'text-gold' : 'text-[#f3b0b0]'}`}>{copyMsg.text}</p>}
+        </div>
         {taps >= 5 && !teacher.on && (
           <form
             className="anim-fade-in rounded-xl border-2 border-gold/60 p-3 text-left text-sm"
