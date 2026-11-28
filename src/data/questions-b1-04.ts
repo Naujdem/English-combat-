@@ -113,7 +113,7 @@ export const B1_04_QUESTIONS: Question[] = [
   { id: 'b1-04-bp2', topic: BP, kind: 'fix', prompt: 'Plug in it, please.', options: ['Plug in to it, please.', 'Plug it in, please.', 'Plug it to in, please.'], answer: 1, tip: 'Con pronombre, va en medio: plug it in.', tags: BOSS_PH },
   { id: 'b1-04-bp3', topic: BP, kind: 'fix', prompt: 'Pick up them, please.', options: ['Pick them up, please.', 'Pick up to them, please.', 'Pick them to up, please.'], answer: 0, tip: 'Con pronombre, va en medio: pick them up.', tags: BOSS_PH },
   { id: 'b1-04-bp4', topic: BP, prompt: 'I want to ___ money at the cash machine.', options: ['take off', 'fill in', 'take out'], answer: 2, tip: 'take out = sacar.', tags: BOSS_PH },
-  { id: 'b1-04-bp5', topic: BP, prompt: 'I need a ___ to pay in the shop.', options: ['debit card', 'cash machine', 'proof of address'], answer: 0, tip: 'debit card = tarjeta débito: con ella pagas en la tienda.', tags: BOSS_PH },
+  { id: 'b1-04-bp5', topic: BP, prompt: 'I need a ___ to pay at the shop.', options: ['debit card', 'cash machine', 'proof of address'], answer: 0, tip: 'debit card = tarjeta débito: con ella pagas en la tienda.', tags: BOSS_PH },
   { id: 'b1-04-bp6', topic: BP, kind: 'order', prompt: 'Tengo que llenar este formulario.', options: ['I', 'have', 'to', 'fill', 'in', 'this', 'form.'], answer: 0, tip: 'have to + fill in + objeto.', tags: BOSS_PH },
   {
     id: 'b1-04-bp7',

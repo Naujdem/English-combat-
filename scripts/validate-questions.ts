@@ -138,11 +138,12 @@ const noTranslation = new Map<string, Set<string>>()
   const ES = /(?:es|sub|tip|ask|frame|help|needMsg|intro|placeEs|label|title):\s*(['"`])((?:\\.|(?!\1).)*)\1/g
   const SOUNDS = /^(b+e+p+|b+o+p+|m+o+o+|b+a+a+|n+e+i+g+h+|h+m+|u+h+|a+h+|o+h+|z+|s+h+)$/
   const files = readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => [f, readFileSync(`${dir}/${f}`, 'utf8')] as const)
-  const spanish = new Set<string>()
+  // Revisadas a mano: palabras en español dentro de campos en inglés (frases para ordenar, narración) o formas mal escritas a propósito
+  const spanish = new Set<string>('abarrotado acordamos acostumbrarse alquilado anunciado asentir baratas bonitos capataz carros ceno cerdos chica coincidir comprado concierto confirmas convenir copa cultura curiosidad dejarlo deseas durmieron empatado encontraste escondemos especiales especificativa ganando ganaras ganaron goles guardas hermanas imaginaria infinitivo ingresan juzgar llamarme mascota momentos opciones ordenan organizado pareja parqueadero pasara postularse prestado profesora pulgar quedaremos recibido reemplaza relativo requisitos sacaste salado tarda tomarlo trigo vendieron visitan feedbacks iest'.split(' '))
   for (const [, src] of files) for (const m of src.matchAll(ES)) for (const t of m[2].split(/[^A-Za-zÀ-ÿ']+/)) spanish.add(t.toLowerCase())
   for (const [f, src] of files) {
     for (const m of src.matchAll(EN)) {
-      for (const raw of m[2].replace(/\[|\]/g, ' ').split(/[^A-Za-zÀ-ÿ']+/)) {
+      for (const raw of m[2].replace(/\$\{[^}]*\}/g, ' ').replace(/\[|\]/g, ' ').split(/[^A-Za-zÀ-ÿ']+/)) {
         const w = raw.replace(/^'+|'+$/g, '')
         if (w.length < 2 || w.length > 18 || ['ll', 're', 've'].includes(w) || /[À-ÿ]/.test(w) || /^[A-Z]/.test(w)) continue
         const low = w.toLowerCase()

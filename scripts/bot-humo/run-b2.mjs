@@ -58,7 +58,7 @@ async function ui() {
       b.setAttribute('data-bot', String(i))
       const label = ((b.innerText || '').trim() || b.getAttribute('aria-label') || '?').replace(/\s+/g, ' ').trim()
       const cls = typeof b.className === 'string' ? b.className : ''
-      return { i, label, disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') }
+      return { i, label, disabled: !!b.disabled, primary: cls.includes('bg-gold') && cls.includes('border-gold') && !b.hasAttribute('aria-current') }
     })
     let s = null
     try { s = JSON.parse(localStorage.getItem('english-combat-save-v1')) } catch {}

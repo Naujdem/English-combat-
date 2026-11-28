@@ -230,6 +230,7 @@ export function Lesson({
             disabled={!seen}
             onClick={() => go(p.start)}
             title={p.label}
+            aria-current={now ? 'step' : undefined}
             className={`max-w-[14rem] shrink-0 truncate whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold transition ${
               now ? 'border-gold bg-gold text-ink' : seen ? 'border-gold/50 text-gold' : 'border-line text-paper/40'
             }`}

@@ -51,7 +51,7 @@ export const B2_S2_QUESTIONS: Question[] = [
     audio: 'Neither the parrot nor the monkey is happy in a small cage.',
     voice: 'female',
     prompt: 'What does Nayi say?',
-    options: ['Only the parrot is happy.', 'Both animals are happy in cages.', 'None of the two animals is happy in a small cage.'],
+    options: ['Only the parrot is happy.', 'Both animals are happy in cages.', 'Neither animal is happy in a small cage.'],
     answer: 2,
     tip: '"Neither the parrot nor the monkey is happy": ninguno de los dos.',
     tags: SL,
