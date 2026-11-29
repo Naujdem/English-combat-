@@ -47,8 +47,8 @@ export const B1_09_STONES: SceneDef = {
     { type: 'npc', id: B1_09_WALL, x: 4, y: 1 },
     // La piedra del salón: su tarea pide terminar el muro (data/tasks.ts, requires)
     { type: 'npc', id: B1_09_STONE, x: 6, y: 4 },
-    // El minijefe aparece al terminar la piedra, delante de la puerta del fondo
-    { type: 'enemy', id: B1_09_GUARDIAN, x: 10, y: 3, after: B1_09_STONES_MOVE },
+    // El minijefe aparece al terminar la piedra, junto a la puerta del fondo (no encima del paso: vencido se queda en su casilla)
+    { type: 'enemy', id: B1_09_GUARDIAN, x: 10, y: 2, after: B1_09_STONES_MOVE },
   ],
   labels: [{ text: 'Temple of Stones', x: 5, y: 5 }],
   zoneAt: () => zoneAt(),
