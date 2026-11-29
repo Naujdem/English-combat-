@@ -10,7 +10,9 @@
     "validate": "node scripts/validate.mjs",
     "test:command": "node scripts/test-command.mjs",
     "bot:escuela": "node scripts/bot-humo/run.mjs",
-    "bot:b2": "node scripts/bot-humo/run-b2.mjs"
+    "bot:a2": "node scripts/bot-humo/run-nivel.mjs A2",
+    "bot:b1": "node scripts/bot-humo/run-nivel.mjs B1",
+    "bot:b2": "node scripts/bot-humo/run-nivel.mjs B2"
   },
   "dependencies": {
     "react": "^19.3.1",
