@@ -9,7 +9,7 @@ import { btn, btnGhost, Panel } from './ui'
 export function GameRoom({ state, onReview, onClose }: { state: GameState; onReview: () => void; onClose: () => void }) {
   const teacher = useTeacher().on
   const [playing, setPlaying] = useState<ArcadeEntry | null>(null)
-  const open = (e: ArcadeEntry) => teacher || state.opened.includes(e.task.done)
+  const open = (e: ArcadeEntry) => teacher || e.unlocked(state)
   const total = ARCADE.filter(open).length
 
   if (playing)
@@ -54,12 +54,12 @@ export function GameRoom({ state, onReview, onClose }: { state: GameState; onRev
                   open(e) ? (
                     <button key={e.id} className={`${btn} flex flex-col items-start px-3 py-2 text-left`} onClick={() => setPlaying(e)}>
                       <span className="text-[16px] leading-tight">{e.title}</span>
-                      <span className="text-xs text-paper/60">{e.title === e.kind ? e.scene.name : `${e.kind} · ${e.scene.name}`}</span>
+                      <span className="text-xs text-paper/60">{e.title === e.kind ? e.place : `${e.kind} · ${e.place}`}</span>
                     </button>
                   ) : (
                     <div key={e.id} className="rounded-xl border border-line/60 px-3 py-2 opacity-50">
                       <p className="text-sm">🔒 {e.kind}</p>
-                      <p className="text-xs text-paper/60">{e.scene.name}</p>
+                      <p className="text-xs text-paper/60">{e.place}</p>
                     </div>
                   ),
                 )

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { GameState } from '../game/types'
-import type { ArcadeEntry } from '../game/arcade'
+import type { ArcadeEntry, LooseGame } from '../game/arcade'
 import { NPCS } from '../data/npcs'
 import { interestFriend } from '../data/friends'
 import { fillNames } from '../data/diary'
@@ -8,6 +8,12 @@ import { fillDeep } from '../game/gender'
 import { heroLook } from '../game/helpers'
 import { isB2WindowScene } from '../game/b2Window'
 import { VocabActivity } from './Activities'
+import { SPORTS_VOCAB } from '../data/activities'
+import { WhereIsIt } from './WhereIsIt'
+import { PickGame } from './PickGame'
+import { CoachSays } from './CoachSays'
+import { Directions } from './Directions'
+import { CafeOrder } from './CafeOrder'
 import { GuessAnimal } from './GuessAnimal'
 import { WhichDog } from './WhichDog'
 import { Reporter } from './Reporter'
@@ -45,11 +51,32 @@ import { Reconstruct } from './Reconstruct'
 import { Mystery } from './Mystery'
 import { VerbBook } from './VerbBook'
 
+/** Juegos sueltos de la escuela y la ciudad (no son tareas) */
+function LooseArcadeGame({ game, state, onClose }: { game: LooseGame; state: GameState; onClose: () => void }) {
+  // Sin escudos, para que el repaso no diga que ya se tiene el máximo
+  const practice = { ...state, items: { ...state.items, shield: 0 } }
+  switch (game) {
+    case 'where': return <WhereIsIt onClose={onClose} />
+    case 'whose':
+    case 'many': return <PickGame game={game} onClose={onClose} />
+    case 'coach': return <CoachSays look={heroLook(state)} onClose={onClose} />
+    case 'sports': return <VocabActivity state={practice} words={SPORTS_VOCAB} place="Patio · Coach Mike" title="Palabras de deportes" rewardText="Repaso completado." onClose={onClose} />
+    case 'library': return <VocabActivity state={practice} rewardText="Repaso completado." onClose={onClose} />
+    case 'directions': return <Directions onClose={onClose} />
+    case 'cafe': return <CafeOrder name={state.hero.name} onClose={onClose} />
+  }
+}
+
 /**
  * Repite un minijuego de la historia desde la Sala de juegos.
  * No toca la partida: sin premios, sin quitar vida y sin marcar nada (update no hace nada).
  */
 export function ArcadeGame({ entry, state, onClose }: { entry: ArcadeEntry; state: GameState; onClose: () => void }) {
+  if (entry.loose) return <LooseArcadeGame game={entry.loose} state={state} onClose={onClose} />
+  return <TaskArcadeGame entry={entry} state={state} onClose={onClose} />
+}
+
+function TaskArcadeGame({ entry, state, onClose }: { entry: Extract<ArcadeEntry, { task: object }>; state: GameState; onClose: () => void }) {
   const fill = (t: string) => fillNames(t, state.hero.name, state.interest.name, state.hero.gender, state.interest.gender)
   const fillAll = <T,>(v: T) => fillDeep(v, state)
   const npcOf = (id: string) => {
@@ -92,7 +119,7 @@ export function ArcadeGame({ entry, state, onClose }: { entry: ArcadeEntry; stat
     case 'fixradio': return <FixRadio name={who.name} look={who.look} title={t.fixradio!.title} intro={t.fixradio!.intro} steps={t.fixradio!.steps} onClose={done} />
     case 'command': {
       const c = t.command!
-      if (c.mode === 'text') return isB2WindowScene(entry.scene.id) ? <Unheard place={who.name} room={c} onClose={done} /> : <CommandPuzzle mode="text" name={who.name} look={who.look} room={c} onClose={done} />
+      if (c.mode === 'text') return isB2WindowScene(entry.sceneId) ? <Unheard place={who.name} room={c} onClose={done} /> : <CommandPuzzle mode="text" name={who.name} look={who.look} room={c} onClose={done} />
       return <CommandPuzzle name={who.name} look={who.look} title={c.title} intro={c.intro} verbs={c.verbs} objects={c.objects} steps={c.steps} scene={c.scene} finish={c.finish} onClose={done} />
     }
     case 'inscriptions': {
