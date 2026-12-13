@@ -14,6 +14,7 @@ import { BIKE_TO_FARM, BusRide, BUS_TO_BARRIO, BUS_TO_CITY, BUS_TO_OFFICE, CLOCK
 /** Cómo se llega la primera vez a cada lugar */
 const TRIPS: Record<string, BusTrip> = { city: BUS_TO_CITY, barrio: BUS_TO_BARRIO, farm: BIKE_TO_FARM, office: BUS_TO_OFFICE, 'school-past': CLOCK_TO_1996, 'city-past': WALK_TO_OLD_CITY, 'barrio-past': WALK_TO_GREEN_1996, 'farm-past': WALK_TO_FARM_1996, 'office-past': WALK_TO_CINEMA_1996, 'school-future': CLOCK_TO_2056, 'city-future': SKYBUS_TO_CITY_2056, 'barrio-future': SKYBUS_TO_BARRIO_2056, 'farm-future': SKYBUS_TO_FARM_2056, 'office-future': SKYBUS_TO_TOWER_2056 }
 import { ProgressView, Review } from '../components/Review'
+import { GameRoom } from '../components/GameRoom'
 import { setSound, soundOn } from '../game/sfx'
 import { autoVoiceOn, setAutoVoice } from '../game/speech'
 import { ALL_DIARY as DIARY, pageNotified, pageSeen, unlockedPages } from '../data/diary'
@@ -186,6 +187,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
   const [logros, setLogros] = useState(false)
   const [exam, setExam] = useState<EraId | null>(null)
   const [menu, setMenu] = useState(false)
+  const [games, setGames] = useState(false)
   const [copied, setCopied] = useState(false)
   const a2NodeOpen = (n: A2Node) => (teacher || n.open(state)) && !!SCENES[n.sceneId]
   // Nivel del mapa: al terminar A1 se puede elegir entre A1 y A2
@@ -646,6 +648,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
           </Panel>
         </Overlay>
       )}
+      {games && <GameRoom state={state} onReview={() => setReview(true)} onClose={() => setGames(false)} />}
       {review && <Review state={state} update={update} onClose={() => setReview(false)} />}
       {progress && (
         <ProgressView
@@ -725,6 +728,7 @@ export function World({ state, update, onEnter, onTitle }: { state: GameState; u
                 <MenuRow icon="🔁" stack title="Repasar" sub="Temas y errores" onClick={() => go(() => setReview(true))} />
                 <MenuRow icon="📊" stack title="Mi progreso" sub="Aciertos por tema" onClick={() => go(() => setProgress(true))} />
               </div>
+              <MenuRow icon="🎮" title="Sala de juegos" sub="Repite los minijuegos y repasa" onClick={() => go(() => setGames(true))} />
               <MenuRow icon="★" title="Logros y álbum" sub={`${ACHIEVEMENTS.filter((a) => achieved(a, state)).length} de ${ACHIEVEMENTS.length} logros`} onClick={() => go(() => setLogros(true))} />
               <MenuRow icon="💾" title="Guardar copia de la partida" sub={copied ? 'Copia descargada. Para cargarla: pantalla de título › Cargar copia.' : 'Un archivo para no perder tu progreso si cambias de celular'} onClick={() => setCopied(exportSave())} />
               <div className="grid grid-cols-2 gap-2">
