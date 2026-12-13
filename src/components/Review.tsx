@@ -22,13 +22,17 @@ export const A2_ORDER: TopicId[] = ['should-must', 'invitations', 'requests', 'i
 /** Temas de B1 en el orden en que aparecen en la historia */
 export const B1_ORDER: TopicId[] = ['cause-effect', 'emergencies', 'pp-yet-already', 'travel-phones', 'futures-b1', 'informal-messages', 'present-perfect-cont', 'obligation-b1', 'bank-phrasal', 'used-to', 'jobs-b1', 'get-used-to', 'work-english', 'relative-clauses', 'experience-b1', 'passive-news', 'deduction', 'deduction-past', 'superlatives-b1', 'football-results', 'emphasis-b1', 'question-tags', 'travel-b1', 'culture-talk', 'passive-all', 'passive-modals', 'conditional-2', 'verb-patterns', 'prefer-b1', 'gaming-b1', 'opinions-b1', 'narrative-b1', 'conditional-3', 'pastperfect-b1', 'wish-b1', 'roads-b1', 'state-verbs-b1', 'memory-verbs-b1', 'relationships-b1', 'empathy-b1', 'future-continuous-b1', 'compound-nouns-b1', 'achievement-b1', 'price-b1', 'future-plans-b1', 'although-unless-b1', 'reported-speech-b1', 'say-tell-b1', 'reporting-verbs-b1', 'indirect-questions-b1', 'charity-b1', 'movie-night-b1', 'party-b1']
 
+/** Temas de B2 en el orden en que aparecen en la historia */
+export const B2_ORDER: TopicId[] = ['catching-up-b2', 'pp-contrast-b2', 'ppc-b2', 'interview-b2', 'inclusive-b2', 'meetings-b2', 'verb-to-ing-b2', 'senses-b2', 'feelings-b2', 'diary-b2', 'injuries-b2', 'reactions-b2', 'online-safety-b2', 'past-modals-b2', 'neednt-b2', 'fraud-b2', 'reporting-to-b2', 'reporting-ing-b2', 'tabloid-b2', 'change-b2', 'if-alt-b2', 'get-b2', 'food-b2', 'wordform-b2', 'passive-report-b2', 'trends-b2', 'causative-b2', 'compare-b2', 'uncount-b2', 'perks-b2', 'acronyms-b2', 'gradable-b2', 'adj-order-b2', 'nd-relative-b2', 'review-b2', 'adv-phrases-b2', 'fperfect-b2', 'goals-b2', 'time-clauses-b2', 'contrast-b2', 'ing-prep-b2', 'indirect-b2', 'film-b2', 'narrative-b2', 'hadbetter-b2', 'itstime-b2', 'fire-b2', 'mixed-cond-b2', 'wish-b2', 'paws-b2', 'abroad-b2']
+
 const LEVELS: { level: string; order: TopicId[] }[] = [
   { level: 'A1', order: A1_ORDER },
   { level: 'A2', order: A2_ORDER },
   { level: 'B1', order: B1_ORDER },
+  { level: 'B2', order: B2_ORDER },
 ]
-const ALL_ORDER = [...A1_ORDER, ...A2_ORDER, ...B1_ORDER]
-const levelOf = (t: TopicId) => (B1_ORDER.includes(t) ? 'B1' : A2_ORDER.includes(t) ? 'A2' : 'A1')
+const ALL_ORDER = [...A1_ORDER, ...A2_ORDER, ...B1_ORDER, ...B2_ORDER]
+const levelOf = (t: TopicId) => (B2_ORDER.includes(t) ? 'B2' : B1_ORDER.includes(t) ? 'B1' : A2_ORDER.includes(t) ? 'A2' : 'A1')
 
 export function mastery(s: GameState, t: TopicId) {
   const st = s.stats[t] ?? { ok: 0, fail: 0 }
@@ -132,6 +136,7 @@ export function ProgressView({ state, onClose, onReview }: { state: GameState; o
   const shown = ALL_ORDER.filter((t) => unlocked(state, t, teacher))
   const a2 = A2_ORDER.some((t) => shown.includes(t))
   const b1 = B1_ORDER.some((t) => shown.includes(t))
+  const b2 = B2_ORDER.some((t) => shown.includes(t))
   const bosses = WORLD.filter((n) => n.sceneId)
   const places = WORLD.filter((n) => state.defeated.includes(`${n.id}-boss`)).length
   const minions = Object.values(ENEMIES).filter((e) => e.kind === 'minion' && state.defeated.includes(e.id)).length
@@ -156,7 +161,7 @@ export function ProgressView({ state, onClose, onReview }: { state: GameState; o
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gold">Mi progreso</p>
-            <p className="font-display text-lg">{state.hero.name || 'Tu personaje'} · Nivel {b1 ? 'B1' : a2 ? 'A2' : 'A1'}</p>
+            <p className="font-display text-lg">{state.hero.name || 'Tu personaje'} · Nivel {b2 ? 'B2' : b1 ? 'B1' : a2 ? 'A2' : 'A1'}</p>
           </div>
           <button className={btnGhost} onClick={onClose}>Cerrar</button>
         </div>
