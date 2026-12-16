@@ -8,6 +8,7 @@ import { Explore } from './screens/Explore'
 import { Battle } from './screens/Battle'
 import { Epilogue } from './screens/Epilogue'
 import { TeacherPanel } from './components/TeacherPanel'
+import { ReportButton } from './components/ReportButton'
 import { WordProvider } from './components/Words'
 import { ENEMIES } from './data/enemies'
 import { ACHIEVEMENTS, achieved } from './data/collection'
@@ -222,6 +223,7 @@ export default function App() {
       </WordProvider>
       <MemoryTransitions state={state} update={update} />
       <TeacherPanel state={state} update={update} />
+      <ReportButton state={state} />
       {toast.length > 0 && (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-50 flex justify-center px-3" role="status">
           <div className="anim-fade-in max-w-sm rounded-2xl border-2 border-gold bg-panel px-4 py-2 shadow-lg">
