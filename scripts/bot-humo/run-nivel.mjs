@@ -58,7 +58,7 @@ page.on('pageerror', (e) => L(`!! [${mission}] ERROR DE PÁGINA:`, e.message))
 page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|Failed to load resource/.test(m.text())) L(`!! [${mission}] consola:`, m.text().slice(0, 200)) })
 
 const BASE = /^(Mapa|Amigos|Mochila.*|Usar joystick|Usar flechas|Arriba|Izquierda|Abajo|Derecha)$/
-const IGN = /^(Salir|Saltar guía|Atrás|Traducir|Ocultar.*|Escuchar.*|↶ Deshacer|Borrar|Pista de Leo|Menú|Cerrar|Después|🎤.*|Usar el micrófono|Decir la orden.*)$/
+const IGN = /^(Salir|Saltar guía|Atrás|Traducir|Ocultar.*|Escuchar.*|↶ Deshacer|Borrar|Pista de Leo|Menú|Cerrar|Reportar un problema.*|Después|🎤.*|Usar el micrófono|Decir la orden.*)$/
 
 async function ui() {
   return await page.evaluate(() => {
