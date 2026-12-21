@@ -54,6 +54,12 @@ export const NPCS: Record<string, { name: string; look: SpriteLook; doneLine?: L
     look: { shirt: '#1f3c88', hair: '#2b1d14', skin: '#c68642', gender: 'female', accessory: 'cap' },
     doneLine: { text: 'Do you need help? There is a map in your bag!', es: '¿Necesitas ayuda? ¡Hay un mapa en tu mochila!' },
   },
+  olivia: {
+    name: 'Olivia',
+    // Vendedora de la tienda de ropa: abre el juego de this / that / these / those
+    look: { shirt: '#6a5acd', hair: '#3b2a1a', skin: '#e0ac69', gender: 'female' },
+    doneLine: { text: 'This shop is small, but those prices are good!', es: '¡Esta tienda es pequeña, pero esos precios son buenos!' },
+  },
   lily: {
     name: 'Lily',
     // Cajera del café: abre la actividad de pedir
