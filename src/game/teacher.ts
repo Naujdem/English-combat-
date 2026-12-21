@@ -191,7 +191,7 @@ export const PRESETS: { id: string; label: string; apply: (s: GameState) => Game
         pos: { x: 10, y: 12 },
         defeated: add(b.defeated, ['city-m1', 'city-m2', 'city-m3']),
         keys: { ...b.keys, city: 3 },
-        opened: add(b.opened, ['city-map', 'city-coffee']),
+        opened: add(b.opened, ['city-map', 'city-coffee', 'city-these']),
         seenLesson: add(b.seenLesson, ['city', 'there-is', 'demonstratives', 'ordering']),
       }
     },

@@ -50,6 +50,14 @@ export const CITY_REQUIREMENTS: Requirement[] = [
       es: '¿Y dónde está mi café? ¡Siempre tomo un café negro a las diez! Ve al café y pídelo para mí.',
     },
   },
+  {
+    id: 'city-these',
+    name: 'el juego de Olivia (en la tienda de ropa)',
+    line: {
+      text: 'This map, that bus, those shops... Do you know the difference? Go to the clothes shop and play with Olivia!',
+      es: 'Este mapa, ese autobús, esas tiendas... ¿Sabes la diferencia? ¡Ve a la tienda de ropa y juega con Olivia!',
+    },
+  },
 ]
 
 export const CITY: SceneDef = {
@@ -66,6 +74,7 @@ export const CITY: SceneDef = {
     { type: 'npc', id: 'driver', x: 2, y: 11 },
     { type: 'npc', id: 'rosa', x: 5, y: 9 },
     { type: 'npc', id: 'lily', x: 1, y: 4 },
+    { type: 'npc', id: 'olivia', x: 9, y: 2 },
     { type: 'npc', id: 'sam', x: 5, y: 13 },
     { type: 'npc', id: 'mia', x: 4, y: 14 },
     { type: 'enemy', id: 'city-m1', x: 12, y: 9 },
@@ -87,10 +96,11 @@ export const CITY: SceneDef = {
     { label: `Llaves ${s.keys.city ?? 0}/3`, done: (s.keys.city ?? 0) >= 3 },
     { label: 'Mapa', done: s.opened.includes('city-map') },
     { label: 'Café del guía', done: s.opened.includes('city-coffee') },
+    { label: 'Juego de Olivia', done: s.opened.includes('city-these') },
   ],
   intro: {
     first:
-      'Una pieza del reloj, con tus palabras, cayó en la ciudad. Tres personas tienen los pedazos de la llave de la oficina de turismo. Cruza la calle por la cebra, pídele un mapa a la oficial Rosa y lleva el café al guía.',
+      'Una pieza del reloj, con tus palabras, cayó en la ciudad. Tres personas tienen los pedazos de la llave de la oficina de turismo. Cruza la calle por la cebra, pídele un mapa a la oficial Rosa, juega con Olivia en la tienda de ropa y lleva el café al guía.',
     later: 'Cruza Main Street por la cebra. Choca con personas para hablar y con objetos para ver su nombre en inglés.',
   },
   epilogue: 'city-epilogue',

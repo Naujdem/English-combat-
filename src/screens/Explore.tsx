@@ -187,6 +187,13 @@ type Talk = {
   quest?: 'lostIntro' | 'b1-02-plane' | 'b1-04-maya' | 'b1-06-leo' | 'b1-08-special' | 'b1-10-leo' | 'b1-12-leo' | 'b1-12-maya' | 'b1-12-special' | 'b2-01-special' | 'b2-04-leo' | 'b2-09-maya' | 'b2-11-maya' | 'b2-11-leo' | 'b2-11-special'
 }
 
+/** Lo que pasa al terminar cada juego de PickGame */
+const PICK_END = {
+  whose: { flag: 'school-whose', who: 'Mr. Brown', line: 'Thank you! Now every thing is with its owner.', es: '¡Gracias! Ahora cada cosa está con su dueño.' },
+  many: { flag: 'school-many', who: 'Ben', line: 'Good game! You are a great player!', es: '¡Buen juego! ¡Juegas muy bien!' },
+  these: { flag: 'city-these', who: 'Olivia', line: 'Great job! That was perfect!', es: '¡Muy bien! ¡Eso estuvo perfecto!' },
+}
+
 export function Explore({ state, update, onBattle, onWorld }: { state: GameState; update: Update; onBattle: (enemyId: string) => void; onWorld: () => void }) {
   // Textos de las tareas con {name} / {iname}, y personajes con el nombre y el aspecto que eligió el jugador (la persona especial)
   const fill = (t: string) => fillNames(t, state.hero.name, state.interest.name, state.hero.gender, state.interest.gender)
@@ -257,7 +264,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
   const doorOpen = bossDoorOpen(state, scene)
   const hasBoss = scene.entities.some((e) => e.type === 'boss')
   const keys = state.keys[scene.id] ?? 0
-  const [activity, setActivity] = useState<'vocab' | 'reading' | 'registration' | 'sports' | 'timetable' | 'where' | 'whose' | 'many' | 'coach' | 'directions' | 'cafe' | 'sorry' | null>(null)
+  const [activity, setActivity] = useState<'vocab' | 'reading' | 'registration' | 'sports' | 'timetable' | 'where' | 'whose' | 'many' | 'these' | 'coach' | 'directions' | 'cafe' | 'sorry' | null>(null)
   const boardNext = nextSession(state.opened, state.defeated)
   const npcTurn = useRef<Record<string, number>>({})
   // La traducción de lo que dicen los personajes se ve solo si se pide
@@ -504,6 +511,10 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
           // Ben y sus cosas: this + is / these + are
           setMsg(null)
           setActivity('many')
+        } else if (e.id === 'olivia' && !state.opened.includes('city-these')) {
+          // Olivia y su tienda: this / that / these / those
+          setMsg(null)
+          setActivity('these')
         } else if (e.id === 'rosa' && !state.opened.includes('city-map')) {
           // La oficial Rosa: there is / there are y direcciones
           setMsg(null)
@@ -926,6 +937,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
                   (e.id === 'ana' && !state.opened.includes('school-supplies')) ||
                   (e.id === 'librarian' && scene.id === 'school' && !state.opened.includes('school-whose')) ||
                   (e.id === 'ben' && scene.id === 'school' && !state.opened.includes('school-many')) ||
+                  (e.id === 'olivia' && !state.opened.includes('city-these')) ||
                   (e.id === 'rosa' && !state.opened.includes('city-map')) ||
                   (e.id === 'lily' && !state.opened.includes('city-coffee')) ||
                   (e.id === 'mia' && !state.opened.includes('city-sorry')) ||
@@ -1275,15 +1287,12 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         </Overlay>
       )}
 
-      {(activity === 'whose' || activity === 'many') && (
+      {(activity === 'whose' || activity === 'many' || activity === 'these') && (
         <Overlay>
           <PickGame
             game={activity}
             onClose={(done) => {
-              const flag = activity === 'whose' ? 'school-whose' : 'school-many'
-              const who = activity === 'whose' ? 'Mr. Brown' : 'Ben'
-              const line = activity === 'whose' ? "Thank you! Now every thing is with its owner." : 'Good game! You are a great player!'
-              const es = activity === 'whose' ? '¡Gracias! Ahora cada cosa está con su dueño.' : '¡Buen juego! ¡Juegas muy bien!'
+              const { flag, who, line, es } = PICK_END[activity]
               setActivity(null)
               if (!done) return
               const shield = state.items.shield < 2

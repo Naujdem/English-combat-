@@ -6,19 +6,22 @@ import { btn, btnGhost, btnPrimary, Panel } from './ui'
 import { NPCS } from '../data/npcs'
 
 /**
- * Minijuego de elegir mirando un dibujo (escuela de A1). Sirve para dos juegos:
+ * Minijuego de elegir mirando un dibujo (A1). Sirve para tres juegos:
  *  · "Whose is it?" (Mr. Brown, biblioteca): el posesivo con 's (Leo's bag) y la trampa 's = is.
  *  · "One or Many?" (Ben, patio): this + is / these + are, y el plural con -s.
+ *  · "This, that, these, those" (Olivia, tienda de la ciudad): cerca o lejos, una o varias.
  * Primero el personaje explica la regla con una pizarra corta y después vienen las rondas.
  */
 
-type Thing = 'bag' | 'book' | 'pencil' | 'ball' | 'window' | 'chair' | 'glasses'
+type Thing = 'bag' | 'book' | 'pencil' | 'ball' | 'window' | 'chair' | 'glasses' | 'jacket' | 'shoes' | 'dress' | 'shirt'
 
 type Line = { text: string; es: string; board?: string[] }
 
 type Round = {
   thing?: Thing
   count?: number
+  /** Si se indica, la escena muestra las cosas al lado del personaje (cerca) o al fondo (lejos) */
+  place?: 'near' | 'far'
   /** Etiqueta con el nombre del dueño, colgada del objeto */
   owner?: string
   /** Frase grande que se muestra en lugar del dibujo (rondas de "¿qué significa 's?") */
@@ -32,7 +35,7 @@ type Round = {
   say: string
 }
 
-export type PickGameId = 'whose' | 'many'
+export type PickGameId = 'whose' | 'many' | 'these'
 
 const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: string; intro: Line[]; rounds: Round[]; outro: Line; finish: string }> = {
   whose: {
@@ -78,6 +81,29 @@ const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: 
     ],
     outro: { text: 'Great game! This ball is my ball. These balls are our balls. See you on the field!', es: '¡Buen juego! Esta pelota es mi pelota. Estas pelotas son nuestras pelotas. ¡Nos vemos en la cancha!' },
     finish: 'Terminar el juego',
+  },
+  these: {
+    npc: 'olivia',
+    voice: 'female',
+    title: 'Tienda · This, that, these, those',
+    intro: [
+      { text: 'Hello! In my shop we point at things. Ask two questions: near or far? One or many?', es: '¡Hola! En mi tienda señalamos cosas. Hazte dos preguntas: ¿está cerca o lejos? ¿Es una o son varias?', board: ['1. ¿Cerca o lejos?', '2. ¿Una o varias?'] },
+      { text: 'Near me, I can touch it: THIS for one, THESE for many.', es: 'Cerca, la puedo tocar: this para una, these para varias. En español: este / estos.', board: ['CERCA (aquí)', 'this jacket = 1', 'these shoes = 2 o más'] },
+      { text: 'Far from me, I cannot touch it: THAT for one, THOSE for many.', es: 'Lejos, no la alcanzo: that para una, those para varias. En español: ese / esos, aquel / aquellos.', board: ['LEJOS (allá)', 'that dress = 1', 'those shirts = 2 o más'] },
+      { text: 'One goes with IS. Many go with ARE, and the thing takes -S.', es: 'Una va con is. Varias van con are, y la cosa lleva -s.', board: ['this / that + is', 'these / those + -s + are'] },
+    ],
+    rounds: [
+      { thing: 'jacket', count: 1, place: 'near', ask: '___ jacket is new.', askEs: 'La chaqueta está cerca.', options: ['This', 'These', 'Those'], answer: 0, tip: 'Cerca y una sola: this.', say: 'This jacket is new.' },
+      { thing: 'shoes', count: 2, place: 'near', ask: '___ shoes are nice.', askEs: 'Los zapatos están cerca.', options: ['This', 'These', 'That'], answer: 1, tip: 'Cerca y varios: these.', say: 'These shoes are nice.' },
+      { thing: 'dress', count: 1, place: 'far', ask: 'Look at ___ dress!', askEs: 'El vestido está lejos.', options: ['these', 'those', 'that'], answer: 2, tip: 'Lejos y uno solo: that.', say: 'Look at that dress!' },
+      { thing: 'shirt', count: 3, place: 'far', ask: '___ shirts are cheap.', askEs: 'Las camisetas están lejos.', options: ['Those', 'These', 'That'], answer: 0, tip: 'Lejos y varias: those.', say: 'Those shirts are cheap.' },
+      { thing: 'jacket', count: 1, place: 'far', ask: 'How much is ___ jacket?', askEs: 'Preguntas por una chaqueta que está lejos.', options: ['this', 'that', 'those'], answer: 1, tip: 'Está lejos y es una: that.', say: 'How much is that jacket?' },
+      { thing: 'shirt', count: 2, place: 'near', ask: 'How much ___ these shirts?', askEs: '¿Cuánto cuestan estas camisetas?', options: ['is', 'am', 'are'], answer: 2, tip: 'These son varias: va "are".', say: 'How much are these shirts?' },
+      { thing: 'shoes', count: 2, place: 'near', ask: 'Fix it: "This shoes is beautiful!"', askEs: 'Corrígelo: son varios zapatos y están cerca.', options: ['These shoes are beautiful!', 'This shoes are beautiful!', 'Those shoes are beautiful!'], answer: 0, tip: 'Cerca y varios: these + shoes + are.', say: 'These shoes are beautiful!' },
+      { thing: 'dress', count: 2, place: 'far', ask: 'Fix it: "That dress are red!"', askEs: 'Corrígelo: son dos vestidos y están lejos.', options: ['These dresses are red!', 'Those dresses are red!', 'That dresses is red!'], answer: 1, tip: 'Lejos y varios: those + dresses + are.', say: 'Those dresses are red!' },
+    ],
+    outro: { text: 'Wonderful! This shop is yours, and these hangers too. Come back soon!', es: '¡Maravilloso! Esta tienda es tuya, y estos ganchos también. ¡Vuelve pronto!' },
+    finish: 'Salir del juego',
   },
 }
 
@@ -125,6 +151,8 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
           <Board lines={line.board ?? (done ? ['Good job!'] : ['Listen...'])} />
         ) : round.card ? (
           <Board lines={[round.card]} big />
+        ) : round.place ? (
+          <ShopScene key={r} thing={round.thing!} count={round.count ?? 1} place={round.place} />
         ) : (
           <g key={r} className="anim-fade-in">
             {Array.from({ length: round.count ?? 1 }, (_, i) => {
@@ -184,6 +212,30 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
         ) : null}
       </div>
     </Panel>
+  )
+}
+
+/** Cerca: las cosas grandes junto al personaje. Lejos: pequeñas, al fondo de un camino */
+function ShopScene({ thing, count, place }: { thing: Thing; count: number; place: 'near' | 'far' }) {
+  const near = place === 'near'
+  const gap = near ? 46 : 28
+  const center = near ? 130 : 262
+  const y = near ? 78 : 46
+  return (
+    <g className="anim-fade-in">
+      {/* Piso que se aleja y mostrador del fondo */}
+      <path d="M70 130 L225 62 L300 62 L320 130 Z" fill="#a87c4f" />
+      <rect x="220" y="62" width="88" height="5" rx="2" fill="#8a5a32" />
+      {/* Flecha desde la persona hasta las cosas */}
+      <path d={near ? 'M62 60 L96 74' : 'M62 56 L222 40'} stroke="#3a2f25" strokeWidth="2" strokeDasharray="5 4" fill="none" />
+      <path d={near ? 'M98 75 l-10 0 l5 -8 z' : 'M226 40 l-9 -3 l1 9 z'} fill="#3a2f25" />
+      {Array.from({ length: count }, (_, i) => (
+        <g key={i} transform={`translate(${center + (i - (count - 1) / 2) * gap} ${y}) scale(${near ? 1.15 : 0.68})`}>
+          <Icon thing={thing} />
+        </g>
+      ))}
+      <text x={near ? center : 150} y={near ? 122 : 24} textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a2f25" fontFamily="Fredoka, Nunito, system-ui, sans-serif">{near ? 'cerca' : 'lejos'}</text>
+    </g>
   )
 }
 
@@ -261,6 +313,28 @@ function Icon({ thing }: { thing: Thing }) {
           <line x1="-3" y1="0" x2="3" y2="0" />
           <line x1="-23" y1="-2" x2="-30" y2="-8" />
           <line x1="23" y1="-2" x2="30" y2="-8" />
+        </g>
+      )
+    case 'jacket':
+      return (
+        <g>
+          <path d="M-12 -22 L-26 -10 L-22 12 L-16 10 L-16 24 L16 24 L16 10 L22 12 L26 -10 L12 -22 Z" fill="#2f8f6b" stroke="#1d5c45" strokeWidth="2" />
+          <path d="M-12 -22 L0 -8 L12 -22 M0 -8 L0 24" fill="none" stroke="#1d5c45" strokeWidth="2" />
+        </g>
+      )
+    case 'shirt':
+      return <path d="M-10 -20 L-26 -10 L-20 2 L-14 -1 L-14 24 L14 24 L14 -1 L20 2 L26 -10 L10 -20 Q0 -10 -10 -20 Z" fill="#e07b39" stroke="#9c4f1c" strokeWidth="2" />
+    case 'dress':
+      return (
+        <g>
+          <path d="M-9 -24 L9 -24 L7 -8 L19 24 L-19 24 L-7 -8 Z" fill="#d64570" stroke="#8f2245" strokeWidth="2" />
+          <line x1="-7" y1="-8" x2="7" y2="-8" stroke="#8f2245" strokeWidth="2.5" />
+        </g>
+      )
+    case 'shoes':
+      return (
+        <g fill="#5a3a1a" stroke="#3a2410" strokeWidth="1.5">
+          <path d="M-15 -8 L0 -8 L3 3 L13 7 Q18 10 16 18 L-15 18 Z" />
         </g>
       )
   }
