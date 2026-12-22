@@ -4,12 +4,14 @@ import { SpriteBody } from './Sprite'
 import { SpeakButton } from './SpeakButton'
 import { btn, btnGhost, btnPrimary, Panel } from './ui'
 import { NPCS } from '../data/npcs'
+import { FRIENDS } from '../data/friends'
 
 /**
- * Minijuego de elegir mirando un dibujo (A1). Sirve para tres juegos:
+ * Minijuego de elegir mirando un dibujo (A1). Sirve para cuatro juegos:
  *  · "Whose is it?" (Mr. Brown, biblioteca): el posesivo con 's (Leo's bag) y la trampa 's = is.
  *  · "One or Many?" (Ben, patio): this + is / these + are, y el plural con -s.
  *  · "This, that, these, those" (Olivia, tienda de la ciudad): cerca o lejos, una o varias.
+ *  · "Every day or right now?" (Lucy, parque del barrio): presente simple (sin -ing) o continuo (am / is / are + -ing).
  * Primero el personaje explica la regla con una pizarra corta y después vienen las rondas.
  */
 
@@ -17,7 +19,13 @@ type Thing = 'bag' | 'book' | 'pencil' | 'ball' | 'window' | 'chair' | 'glasses'
 
 type Line = { text: string; es: string; board?: string[] }
 
+type Prop = 'guitar' | 'pan' | 'book' | 'ball' | 'zzz'
+
+/** Alguien haciendo algo, con la marca de cuándo: rutina (calendario) o ahora mismo (reloj) */
+type Act = { who: string; prop: Prop; now?: boolean; when: string }
+
 type Round = {
+  act?: Act
   thing?: Thing
   count?: number
   /** Si se indica, la escena muestra las cosas al lado del personaje (cerca) o al fondo (lejos) */
@@ -35,7 +43,7 @@ type Round = {
   say: string
 }
 
-export type PickGameId = 'whose' | 'many' | 'these'
+export type PickGameId = 'whose' | 'many' | 'these' | 'ing'
 
 const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: string; intro: Line[]; rounds: Round[]; outro: Line; finish: string }> = {
   whose: {
@@ -105,6 +113,32 @@ const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: 
     outro: { text: 'Wonderful! This shop is yours, and these hangers too. Come back soon!', es: '¡Maravilloso! Esta tienda es tuya, y estos ganchos también. ¡Vuelve pronto!' },
     finish: 'Salir del juego',
   },
+  ing: {
+    npc: 'lucy',
+    voice: 'female',
+    title: 'Parque · ¿Con -ing o sin -ing?',
+    intro: [
+      { text: 'Hi! I play in this park every day. And look: I am playing with you now! Two different things.', es: '¡Hola! Juego en este parque todos los días. Y mira: ¡ahora estoy jugando contigo! Son dos cosas distintas.', board: ['1. ¿Pasa siempre?', '2. ¿Pasa ahora mismo?'] },
+      { text: 'Every day, on Sundays, always: NO -ing. I run. My dog runs.', es: 'Rutinas (todos los días, los domingos, siempre): sin -ing. Con he, she, it el verbo lleva -s.', board: ['SIEMPRE → sin -ing', 'I run every day.', 'My dog runs every day.'] },
+      { text: 'Now, right now, Look!: AM, IS or ARE + -ING. I am running. My dog is running.', es: 'Si está pasando ahora: am, is o are + verbo con -ing. Las dos partes van juntas.', board: ['AHORA → am / is / are + -ing', 'I am running now.', 'My dog is running now.'] },
+      { text: 'Questions change too. Do you run every day? Are you running now?', es: 'La pregunta también cambia: para la rutina se usa do / does; para ahora, am / is / are.', board: ['Do you run every day?', 'Are you running now?'] },
+      { text: 'Careful! "I love running." Here -ing comes after LOVE. It does not mean now.', es: 'Ojo: después de like, love y hate también va -ing, pero no significa "ahora". La señal de "ahora" es am, is, are.', board: ['I love running. = gusto', 'I am running. = ahora'] },
+    ],
+    rounds: [
+      { act: { who: 'emma', prop: 'guitar', when: 'todas las tardes' }, ask: 'Emma ___ the guitar every afternoon.', askEs: 'Emma toca la guitarra todas las tardes.', options: ['plays', 'is playing', 'play'], answer: 0, tip: '"Every afternoon" es rutina: sin -ing. Con ella (she): plays.', say: 'Emma plays the guitar every afternoon.' },
+      { act: { who: 'emma', prop: 'guitar', now: true, when: 'ahora mismo' }, ask: 'Listen! Emma ___ the guitar now.', askEs: '¡Escucha! Emma está tocando la guitarra ahora.', options: ['plays', 'is playing', 'playing'], answer: 1, tip: '"Now" es ahora mismo: is + playing.', say: 'Emma is playing the guitar now.' },
+      { act: { who: 'rojas', prop: 'pan', when: 'los domingos' }, ask: 'Mr. Rojas ___ on Sundays.', askEs: 'El señor Rojas cocina los domingos.', options: ['is cooking', 'cook', 'cooks'], answer: 2, tip: '"On Sundays" es rutina: cooks, sin -ing y con -s.', say: 'Mr. Rojas cooks on Sundays.' },
+      { act: { who: 'rojas', prop: 'pan', now: true, when: 'ahora mismo' }, ask: 'Shh! Mr. Rojas ___ right now.', askEs: '¡Shh! El señor Rojas está cocinando ahora mismo.', options: ['is cooking', 'cooks', 'cooking'], answer: 0, tip: '"Right now": is + cooking.', say: 'Mr. Rojas is cooking right now.' },
+      { act: { who: 'joe', prop: 'zzz', now: true, when: 'ahora mismo' }, ask: 'Look! Grandpa Joe ___.', askEs: '¡Mira! El abuelo Joe está durmiendo.', options: ['sleeps', 'sleeping', 'is sleeping'], answer: 2, tip: '"Look!" señala algo que pasa ahora: is + sleeping.', say: 'Grandpa Joe is sleeping.' },
+      { act: { who: 'leo', prop: 'book', when: 'todas las noches' }, ask: '___ you read every night?', askEs: 'Le preguntas a Leo: ¿lees todas las noches?', options: ['Are', 'Do', 'Is'], answer: 1, tip: 'Rutina: la pregunta lleva Do. Do you read...?', say: 'Do you read every night?' },
+      { act: { who: 'leo', prop: 'book', now: true, when: 'ahora mismo' }, ask: 'What ___ you doing?', askEs: 'Le preguntas a Leo: ¿qué estás haciendo?', options: ['are', 'do', 'is'], answer: 0, tip: '"Doing" lleva -ing: la pregunta usa are. What are you doing?', say: 'What are you doing?' },
+      { card: 'My mom works in a bank.', ask: 'What does it mean?', askEs: '¿Qué quiere decir esta frase?', options: ['Ese es su trabajo (siempre).', 'Está trabajando en este momento.'], answer: 0, tip: 'Sin -ing habla de lo de siempre: su trabajo. Puede que hoy esté en casa.', say: 'My mom works in a bank.' },
+      { act: { who: 'ben', prop: 'ball', when: 'todos los sábados' }, ask: 'Fix it: "I am play football every Saturday."', askEs: 'Corrígelo: es una rutina.', options: ['I playing football every Saturday.', 'I play football every Saturday.', 'I plays football every Saturday.'], answer: 1, tip: 'Rutina: ni "am" ni -ing. Con "I" tampoco va -s: I play.', say: 'I play football every Saturday.' },
+      { act: { who: 'ben', prop: 'ball', now: true, when: 'ahora mismo' }, ask: 'Fix it: "Look! Ben playing football."', askEs: 'Corrígelo: está pasando ahora.', options: ['Look! Ben plays football.', 'Look! Ben are playing football.', 'Look! Ben is playing football.'], answer: 2, tip: 'No olvides "is": Ben is playing.', say: 'Look! Ben is playing football.' },
+    ],
+    outro: { text: 'You did it! I play every day, and today I am playing with you. Woof! My dog is happy too.', es: '¡Lo lograste! Juego todos los días, y hoy tengo muy buena compañía. ¡Guau! Mi perro también está feliz.' },
+    finish: 'Terminar el juego',
+  },
 }
 
 export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: boolean) => void }) {
@@ -151,6 +185,8 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
           <Board lines={line.board ?? (done ? ['Good job!'] : ['Listen...'])} />
         ) : round.card ? (
           <Board lines={[round.card]} big />
+        ) : round.act ? (
+          <ActScene key={r} {...round.act} />
         ) : round.place ? (
           <ShopScene key={r} thing={round.thing!} count={round.count ?? 1} place={round.place} />
         ) : (
@@ -213,6 +249,72 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
       </div>
     </Panel>
   )
+}
+
+/** Alguien haciendo algo; a la derecha, calendario (rutina) o reloj (ahora mismo) */
+function ActScene({ who, prop, now, when }: Act) {
+  const font = 'Fredoka, Nunito, system-ui, sans-serif'
+  return (
+    <g className="anim-fade-in">
+      <g transform="translate(98 26) scale(1.45)">
+        <SpriteBody look={NPCS[who]?.look ?? FRIENDS[who].look} />
+      </g>
+      <g transform="translate(166 82)">
+        <PropIcon prop={prop} />
+      </g>
+      <g transform="translate(252 48)">
+        {now ? (
+          <g>
+            <circle r="24" fill="#fffaf0" stroke="#a3342b" strokeWidth="4" />
+            <path d="M0 0 L0 -15 M0 0 L11 6" stroke="#3a2f25" strokeWidth="3" strokeLinecap="round" fill="none" />
+          </g>
+        ) : (
+          <g>
+            <rect x="-28" y="-24" width="56" height="48" rx="5" fill="#fffaf0" stroke="#2f5d50" strokeWidth="3" />
+            <rect x="-28" y="-24" width="56" height="13" rx="4" fill="#2f5d50" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <path key={i} d={`M${-21 + (i % 4) * 12} ${-2 + Math.floor(i / 4) * 9} l3 3 l5 -6`} stroke="#2f8f6b" strokeWidth="2" fill="none" />
+            ))}
+          </g>
+        )}
+      </g>
+      <text x="252" y="112" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a2f25" fontFamily={font}>{when}</text>
+    </g>
+  )
+}
+
+function PropIcon({ prop }: { prop: Prop }) {
+  switch (prop) {
+    case 'guitar':
+      return (
+        <g transform="rotate(35)">
+          <rect x="-3" y="-34" width="6" height="28" fill="#5a3a1a" />
+          <circle cy="0" r="10" fill="#c9742f" />
+          <circle cy="13" r="13" fill="#c9742f" />
+          <circle cy="6" r="4" fill="#3a2410" />
+        </g>
+      )
+    case 'pan':
+      return (
+        <g>
+          <path d="M-18 0 h34 q-2 14 -17 14 q-15 0 -17 -14 z" fill="#4a4a55" />
+          <rect x="14" y="0" width="18" height="5" rx="2" fill="#2b2b33" />
+          <path d="M-8 -6 q-5 -7 0 -13 M4 -6 q-5 -7 0 -13" stroke="#8a8a95" strokeWidth="2" fill="none" />
+        </g>
+      )
+    case 'zzz':
+      return (
+        <g fill="#2f6fd0" fontWeight="700" fontFamily="Fredoka, Nunito, system-ui, sans-serif">
+          <text x="-14" y="-18" fontSize="14">z</text>
+          <text x="-2" y="-30" fontSize="18">z</text>
+          <text x="12" y="-44" fontSize="23">Z</text>
+        </g>
+      )
+    case 'book':
+      return <Icon thing="book" />
+    case 'ball':
+      return <Icon thing="ball" />
+  }
 }
 
 /** Cerca: las cosas grandes junto al personaje. Lejos: pequeñas, al fondo de un camino */
