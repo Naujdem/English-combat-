@@ -5,7 +5,7 @@ import { SCENES } from './helpers'
 /**
  * Sala de juegos: los minijuegos de la historia, para repetirlos.
  * La mayoría sale sola de NPC_TASKS y se abre cuando su tarea ya está hecha (`done` en opened).
- * Los juegos sueltos de la escuela y la ciudad (A1), que no son tareas, están en LOOSE.
+ * Los juegos sueltos de la escuela, la ciudad y el barrio (A1), que no son tareas, están en LOOSE.
  */
 
 export type ArcadeLevel = 'A1' | 'A2' | 'B1' | 'B2'
@@ -23,13 +23,13 @@ const KINDS: Partial<Record<NonNullable<NpcTask['activity']>, string>> = {
   textonly: 'Text Only', fineprint: 'The Fine Print', music: 'Music Challenge', whatif: 'What If…', factcheck: 'Fact Check',
 }
 
-export type LooseGame = 'where' | 'whose' | 'many' | 'these' | 'coach' | 'sports' | 'library' | 'directions' | 'cafe'
+export type LooseGame = 'where' | 'whose' | 'many' | 'these' | 'ing' | 'have' | 'coach' | 'sports' | 'library' | 'directions' | 'cafe'
 
 type Base = { id: string; level: ArcadeLevel; kind: string; title: string; place: string; unlocked: (s: GameState) => boolean }
 export type ArcadeEntry = Base & ({ task: NpcTask; sceneId: string; loose?: undefined } | { loose: LooseGame; task?: undefined })
 
 /** flag: la marca que deja el juego al completarlo. Con el jefe del lugar vencido se abre igual (partidas anteriores al juego) */
-function loose(game: LooseGame, title: string, flag: string, scene: 'school' | 'city'): ArcadeEntry {
+function loose(game: LooseGame, title: string, flag: string, scene: 'school' | 'city' | 'barrio'): ArcadeEntry {
   return {
     id: `loose-${game}`,
     loose: game,
@@ -51,6 +51,8 @@ const LOOSE: ArcadeEntry[] = [
   loose('directions', 'Directions', 'city-map', 'city'),
   loose('cafe', 'Café order', 'city-coffee', 'city'),
   loose('these', 'This, that, these, those', 'city-these', 'city'),
+  loose('ing', '¿Con -ing o sin -ing?', 'barrio-ing', 'barrio'),
+  loose('have', '¿Have got o have?', 'barrio-have', 'barrio'),
 ]
 
 function levelOfScene(id: string): ArcadeLevel {

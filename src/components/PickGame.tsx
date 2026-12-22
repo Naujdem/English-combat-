@@ -4,12 +4,15 @@ import { SpriteBody } from './Sprite'
 import { SpeakButton } from './SpeakButton'
 import { btn, btnGhost, btnPrimary, Panel } from './ui'
 import { NPCS } from '../data/npcs'
+import { FRIENDS } from '../data/friends'
 
 /**
- * Minijuego de elegir mirando un dibujo (A1). Sirve para tres juegos:
+ * Minijuego de elegir mirando un dibujo (A1). Sirve para cinco juegos:
  *  · "Whose is it?" (Mr. Brown, biblioteca): el posesivo con 's (Leo's bag) y la trampa 's = is.
  *  · "One or Many?" (Ben, patio): this + is / these + are, y el plural con -s.
  *  · "This, that, these, those" (Olivia, tienda de la ciudad): cerca o lejos, una o varias.
+ *  · "Every day or right now?" (Lucy, parque del barrio): presente simple (sin -ing) o continuo (am / is / are + -ing).
+ *  · "Have got or have?" (Emma, casa de Leo): tener (have got = have) frente a las actividades (solo have).
  * Primero el personaje explica la regla con una pizarra corta y después vienen las rondas.
  */
 
@@ -17,7 +20,19 @@ type Thing = 'bag' | 'book' | 'pencil' | 'ball' | 'window' | 'chair' | 'glasses'
 
 type Line = { text: string; es: string; board?: string[] }
 
+type Prop = 'guitar' | 'pan' | 'book' | 'ball' | 'zzz'
+
+/** Alguien haciendo algo, con la marca de cuándo: rutina (calendario) o ahora mismo (reloj) */
+type Act = { who: string; prop: Prop; now?: boolean; when: string }
+
+type Item = 'guitar' | 'ball' | 'bike' | 'dog' | 'cat' | 'computer' | 'breakfast' | 'shower' | 'party'
+
+/** Algo que alguien tiene ("es suyo") o una actividad con have ("lo hace"); missing: tachado, no lo tiene */
+type Have = { who: string; item: Item; action?: boolean; missing?: boolean }
+
 type Round = {
+  have?: Have
+  act?: Act
   thing?: Thing
   count?: number
   /** Si se indica, la escena muestra las cosas al lado del personaje (cerca) o al fondo (lejos) */
@@ -35,7 +50,7 @@ type Round = {
   say: string
 }
 
-export type PickGameId = 'whose' | 'many' | 'these'
+export type PickGameId = 'whose' | 'many' | 'these' | 'ing' | 'have'
 
 const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: string; intro: Line[]; rounds: Round[]; outro: Line; finish: string }> = {
   whose: {
@@ -105,6 +120,58 @@ const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: 
     outro: { text: 'Wonderful! This shop is yours, and these hangers too. Come back soon!', es: '¡Maravilloso! Esta tienda es tuya, y estos ganchos también. ¡Vuelve pronto!' },
     finish: 'Salir del juego',
   },
+  ing: {
+    npc: 'lucy',
+    voice: 'female',
+    title: 'Parque · ¿Con -ing o sin -ing?',
+    intro: [
+      { text: 'Hi! I play in this park every day. And look: I am playing with you now! Two different things.', es: '¡Hola! Juego en este parque todos los días. Y mira: ¡ahora estoy jugando contigo! Son dos cosas distintas.', board: ['1. ¿Pasa siempre?', '2. ¿Pasa ahora mismo?'] },
+      { text: 'Every day, on Sundays, always: NO -ing. I run. My dog runs.', es: 'Rutinas (todos los días, los domingos, siempre): sin -ing. Con he, she, it el verbo lleva -s.', board: ['SIEMPRE → sin -ing', 'I run every day.', 'My dog runs every day.'] },
+      { text: 'Now, right now, Look!: AM, IS or ARE + -ING. I am running. My dog is running.', es: 'Si está pasando ahora: am, is o are + verbo con -ing. Las dos partes van juntas.', board: ['AHORA → am / is / are + -ing', 'I am running now.', 'My dog is running now.'] },
+      { text: 'Questions change too. Do you run every day? Are you running now?', es: 'La pregunta también cambia: para la rutina se usa do / does; para ahora, am / is / are.', board: ['Do you run every day?', 'Are you running now?'] },
+      { text: 'Careful! "I love running." Here -ing comes after LOVE. It does not mean now.', es: 'Ojo: después de like, love y hate también va -ing, pero no significa "ahora". La señal de "ahora" es am, is, are.', board: ['I love running. = gusto', 'I am running. = ahora'] },
+    ],
+    rounds: [
+      { act: { who: 'emma', prop: 'guitar', when: 'todas las tardes' }, ask: 'Emma ___ the guitar every afternoon.', askEs: 'Emma toca la guitarra todas las tardes.', options: ['plays', 'is playing', 'play'], answer: 0, tip: '"Every afternoon" es rutina: sin -ing. Con ella (she): plays.', say: 'Emma plays the guitar every afternoon.' },
+      { act: { who: 'emma', prop: 'guitar', now: true, when: 'ahora mismo' }, ask: 'Listen! Emma ___ the guitar now.', askEs: '¡Escucha! Emma está tocando la guitarra ahora.', options: ['plays', 'is playing', 'playing'], answer: 1, tip: '"Now" es ahora mismo: is + playing.', say: 'Emma is playing the guitar now.' },
+      { act: { who: 'rojas', prop: 'pan', when: 'los domingos' }, ask: 'Mr. Rojas ___ on Sundays.', askEs: 'El señor Rojas cocina los domingos.', options: ['is cooking', 'cook', 'cooks'], answer: 2, tip: '"On Sundays" es rutina: cooks, sin -ing y con -s.', say: 'Mr. Rojas cooks on Sundays.' },
+      { act: { who: 'rojas', prop: 'pan', now: true, when: 'ahora mismo' }, ask: 'Shh! Mr. Rojas ___ right now.', askEs: '¡Shh! El señor Rojas está cocinando ahora mismo.', options: ['is cooking', 'cooks', 'cooking'], answer: 0, tip: '"Right now": is + cooking.', say: 'Mr. Rojas is cooking right now.' },
+      { act: { who: 'joe', prop: 'zzz', now: true, when: 'ahora mismo' }, ask: 'Look! Grandpa Joe ___.', askEs: '¡Mira! El abuelo Joe está durmiendo.', options: ['sleeps', 'sleeping', 'is sleeping'], answer: 2, tip: '"Look!" señala algo que pasa ahora: is + sleeping.', say: 'Grandpa Joe is sleeping.' },
+      { act: { who: 'leo', prop: 'book', when: 'todas las noches' }, ask: '___ you read every night?', askEs: 'Le preguntas a Leo: ¿lees todas las noches?', options: ['Are', 'Do', 'Is'], answer: 1, tip: 'Rutina: la pregunta lleva Do. Do you read...?', say: 'Do you read every night?' },
+      { act: { who: 'leo', prop: 'book', now: true, when: 'ahora mismo' }, ask: 'What ___ you doing?', askEs: 'Le preguntas a Leo: ¿qué estás haciendo?', options: ['are', 'do', 'is'], answer: 0, tip: '"Doing" lleva -ing: la pregunta usa are. What are you doing?', say: 'What are you doing?' },
+      { card: 'My mom works in a bank.', ask: 'What does it mean?', askEs: '¿Qué quiere decir esta frase?', options: ['Ese es su trabajo (siempre).', 'Está trabajando en este momento.'], answer: 0, tip: 'Sin -ing habla de lo de siempre: su trabajo. Puede que hoy esté en casa.', say: 'My mom works in a bank.' },
+      { act: { who: 'ben', prop: 'ball', when: 'todos los sábados' }, ask: 'Fix it: "I am play football every Saturday."', askEs: 'Corrígelo: es una rutina.', options: ['I playing football every Saturday.', 'I play football every Saturday.', 'I plays football every Saturday.'], answer: 1, tip: 'Rutina: ni "am" ni -ing. Con "I" tampoco va -s: I play.', say: 'I play football every Saturday.' },
+      { act: { who: 'ben', prop: 'ball', now: true, when: 'ahora mismo' }, ask: 'Fix it: "Look! Ben playing football."', askEs: 'Corrígelo: está pasando ahora.', options: ['Look! Ben plays football.', 'Look! Ben are playing football.', 'Look! Ben is playing football.'], answer: 2, tip: 'No olvides "is": Ben is playing.', say: 'Look! Ben is playing football.' },
+    ],
+    outro: { text: 'You did it! I play every day, and today I am playing with you. Woof! My dog is happy too.', es: '¡Lo lograste! Juego todos los días, y hoy tengo muy buena compañía. ¡Guau! Mi perro también está feliz.' },
+    finish: 'Terminar el juego',
+  },
+  have: {
+    npc: 'emma',
+    voice: 'female',
+    title: 'Casa de Leo · ¿Have got o have?',
+    intro: [
+      { text: "Hi! I'm Emma. I have got a guitar. I have a guitar. It is the same!", es: 'Para decir lo que TIENES, "have got" y "have" significan lo mismo. Con he, she, it: has got y has.', board: ['TENER', 'I have got a guitar.', '= I have a guitar.'] },
+      { text: "To say no: I haven't got a dog. Or: I don't have a dog.", es: "La negación cambia según cuál uses: haven't got / hasn't got, o don't have / doesn't have. No se mezclan.", board: ["I haven't got a dog.", "I don't have a dog."] },
+      { text: 'Questions: Have you got a pet? Yes, I have. Do you have a pet? Yes, I do.', es: 'La pregunta y la respuesta corta van en pareja: con got se responde con have; sin got, con do.', board: ['Have you got…? Yes, I have.', 'Do you have…? Yes, I do.'] },
+      { text: 'But careful! Breakfast, a shower, fun: these are activities. Only HAVE, never have got.', es: 'Cuando "have" es una actividad (desayunar, ducharse, divertirse) no es tener: va sin got.', board: ['ACTIVIDAD → sin got', 'I have breakfast.', 'She has a shower.'] },
+    ],
+    rounds: [
+      { have: { who: 'emma', item: 'guitar' }, ask: 'I ___ a new guitar.', askEs: 'Tengo una guitarra nueva.', options: ['have got', 'has got', 'am got'], answer: 0, tip: 'Es algo que tienes. Con "I": have got.', say: 'I have got a new guitar.' },
+      { have: { who: 'leo', item: 'bike' }, ask: 'Leo ___ a red bike.', askEs: 'Leo tiene una bicicleta roja.', options: ['have got', 'has got', 'is have'], answer: 1, tip: 'Leo es "he": has got.', say: 'Leo has got a red bike.' },
+      { have: { who: 'emma', item: 'breakfast', action: true }, ask: 'I ___ breakfast at seven.', askEs: 'Desayuno a las siete.', options: ['have got', 'have', 'has'], answer: 1, tip: 'Desayunar es una actividad: solo "have", sin got.', say: 'I have breakfast at seven.' },
+      { have: { who: 'leo', item: 'cat', missing: true }, ask: 'Leo ___ a cat. He has got a dog.', askEs: 'Leo no tiene gato. Tiene un perro.', options: ["doesn't got", "hasn't got", "haven't got"], answer: 1, tip: "Con \"he\": hasn't got.", say: "Leo hasn't got a cat. He has got a dog." },
+      { have: { who: 'emma', item: 'computer', missing: true }, ask: 'I ___ a computer.', askEs: 'No tengo computador.', options: ["don't have", "don't got", "haven't have"], answer: 0, tip: "Sin got, se niega con don't: I don't have.", say: "I don't have a computer." },
+      { have: { who: 'leo', item: 'cat' }, ask: '___ you got a pet?', askEs: 'Le preguntas a Leo: ¿tienes mascota?', options: ['Do', 'Have', 'Are'], answer: 1, tip: 'La frase lleva "got": Have you got...?', say: 'Have you got a pet?' },
+      { have: { who: 'leo', item: 'cat' }, ask: '___ you have a pet?', askEs: 'La misma pregunta, sin "got".', options: ['Do', 'Have', 'Are'], answer: 0, tip: 'Sin "got" la pregunta lleva Do: Do you have...?', say: 'Do you have a pet?' },
+      { card: 'Have you got a ball?', ask: 'Answer: yes.', askEs: 'Responde que sí.', options: ['Yes, I do.', 'Yes, I have.', 'Yes, I have got.'], answer: 1, tip: 'La pregunta empieza con Have: Yes, I have. (sin got)', say: 'Yes, I have.' },
+      { card: 'Do you have a ball?', ask: 'Answer: yes.', askEs: 'Responde que sí.', options: ['Yes, I have.', 'Yes, I does.', 'Yes, I do.'], answer: 2, tip: 'La pregunta empieza con Do: Yes, I do.', say: 'Yes, I do.' },
+      { have: { who: 'leo', item: 'shower', action: true }, ask: 'Leo ___ a shower every morning.', askEs: 'Leo se ducha todas las mañanas.', options: ['has got', 'have', 'has'], answer: 2, tip: 'Ducharse es una actividad: sin got. Con "he": has.', say: 'Leo has a shower every morning.' },
+      { have: { who: 'emma', item: 'party', action: true }, ask: 'Fix it: "We have got fun at parties."', askEs: 'Corrígelo: divertirse es una actividad.', options: ['We have fun at parties.', 'We has fun at parties.', 'We are have fun at parties.'], answer: 0, tip: '"Have fun" va sin got. Con "we": have.', say: 'We have fun at parties.' },
+    ],
+    outro: { text: 'Great! Now you have got a new rule in your head. And we have fun!', es: '¡Genial! Ahora tienes una regla nueva en la cabeza. ¡Y nos divertimos!' },
+    finish: 'Terminar el juego',
+  },
 }
 
 export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: boolean) => void }) {
@@ -151,6 +218,10 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
           <Board lines={line.board ?? (done ? ['Good job!'] : ['Listen...'])} />
         ) : round.card ? (
           <Board lines={[round.card]} big />
+        ) : round.have ? (
+          <HaveScene key={r} {...round.have} />
+        ) : round.act ? (
+          <ActScene key={r} {...round.act} />
         ) : round.place ? (
           <ShopScene key={r} thing={round.thing!} count={round.count ?? 1} place={round.place} />
         ) : (
@@ -213,6 +284,155 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
       </div>
     </Panel>
   )
+}
+
+/** Alguien haciendo algo; a la derecha, calendario (rutina) o reloj (ahora mismo) */
+function ActScene({ who, prop, now, when }: Act) {
+  const font = 'Fredoka, Nunito, system-ui, sans-serif'
+  return (
+    <g className="anim-fade-in">
+      <g transform="translate(98 26) scale(1.45)">
+        <SpriteBody look={NPCS[who]?.look ?? FRIENDS[who].look} />
+      </g>
+      <g transform="translate(166 82)">
+        <PropIcon prop={prop} />
+      </g>
+      <g transform="translate(252 48)">
+        {now ? (
+          <g>
+            <circle r="24" fill="#fffaf0" stroke="#a3342b" strokeWidth="4" />
+            <path d="M0 0 L0 -15 M0 0 L11 6" stroke="#3a2f25" strokeWidth="3" strokeLinecap="round" fill="none" />
+          </g>
+        ) : (
+          <g>
+            <rect x="-28" y="-24" width="56" height="48" rx="5" fill="#fffaf0" stroke="#2f5d50" strokeWidth="3" />
+            <rect x="-28" y="-24" width="56" height="13" rx="4" fill="#2f5d50" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <path key={i} d={`M${-21 + (i % 4) * 12} ${-2 + Math.floor(i / 4) * 9} l3 3 l5 -6`} stroke="#2f8f6b" strokeWidth="2" fill="none" />
+            ))}
+          </g>
+        )}
+      </g>
+      <text x="252" y="112" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a2f25" fontFamily={font}>{when}</text>
+    </g>
+  )
+}
+
+function PropIcon({ prop }: { prop: Prop }) {
+  switch (prop) {
+    case 'guitar':
+      return (
+        <g transform="rotate(35)">
+          <rect x="-3" y="-34" width="6" height="28" fill="#5a3a1a" />
+          <circle cy="0" r="10" fill="#c9742f" />
+          <circle cy="13" r="13" fill="#c9742f" />
+          <circle cy="6" r="4" fill="#3a2410" />
+        </g>
+      )
+    case 'pan':
+      return (
+        <g>
+          <path d="M-18 0 h34 q-2 14 -17 14 q-15 0 -17 -14 z" fill="#4a4a55" />
+          <rect x="14" y="0" width="18" height="5" rx="2" fill="#2b2b33" />
+          <path d="M-8 -6 q-5 -7 0 -13 M4 -6 q-5 -7 0 -13" stroke="#8a8a95" strokeWidth="2" fill="none" />
+        </g>
+      )
+    case 'zzz':
+      return (
+        <g fill="#2f6fd0" fontWeight="700" fontFamily="Fredoka, Nunito, system-ui, sans-serif">
+          <text x="-14" y="-18" fontSize="14">z</text>
+          <text x="-2" y="-30" fontSize="18">z</text>
+          <text x="12" y="-44" fontSize="23">Z</text>
+        </g>
+      )
+    case 'book':
+      return <Icon thing="book" />
+    case 'ball':
+      return <Icon thing="ball" />
+  }
+}
+
+/** Una persona y algo suyo, o algo que hace. El letrero marca la diferencia que enseña el juego */
+function HaveScene({ who, item, action, missing }: Have) {
+  const font = 'Fredoka, Nunito, system-ui, sans-serif'
+  return (
+    <g className="anim-fade-in">
+      {/* Emma ya está dibujada a la izquierda: no se repite */}
+      {who !== 'emma' && (
+        <g transform="translate(98 26) scale(1.45)">
+          <SpriteBody look={NPCS[who]?.look ?? FRIENDS[who].look} />
+        </g>
+      )}
+      <g transform="translate(216 58)">
+        <ItemIcon item={item} />
+        {missing && <path d="M-30 -30 L30 30 M30 -30 L-30 30" stroke="#a3342b" strokeWidth="6" strokeLinecap="round" />}
+      </g>
+      <text x="216" y="114" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a2f25" fontFamily={font}>{action ? 'actividad: lo hace' : missing ? 'no lo tiene' : 'cosa: es suya'}</text>
+    </g>
+  )
+}
+
+function ItemIcon({ item }: { item: Item }) {
+  switch (item) {
+    case 'guitar':
+    case 'ball':
+      return <PropIcon prop={item} />
+    case 'dog':
+    case 'cat':
+      return (
+        <g fill={item === 'dog' ? '#9a6a3a' : '#7a7a85'} stroke="#3a2f25" strokeWidth="1.5">
+          {item === 'cat' ? <path d="M-18 -10 L-15 -28 L-4 -18 M18 -10 L15 -28 L4 -18" /> : <path d="M-14 -16 q-16 2 -10 24 M14 -16 q16 2 10 24" strokeWidth="7" stroke="#6a4522" fill="none" />}
+          <circle r="19" />
+          <circle cx="-7" cy="-4" r="2.5" fill="#111" />
+          <circle cx="7" cy="-4" r="2.5" fill="#111" />
+          <path d="M-3 4 h6 l-3 4 z" fill="#111" />
+          {item === 'cat' && <path d="M-8 8 l-18 -2 M-8 11 l-17 5 M8 8 l18 -2 M8 11 l17 5" fill="none" />}
+        </g>
+      )
+    case 'bike':
+      return (
+        <g fill="none" stroke="#3a2f25" strokeWidth="3">
+          <circle cx="-20" cy="12" r="14" />
+          <circle cx="20" cy="12" r="14" />
+          <path d="M-20 12 L-6 -8 L12 -8 L20 12 M-6 -8 L2 12 L-20 12 M2 12 L12 -8 L9 -18 L17 -18 M-6 -8 L-10 -15 h8" stroke="#d64545" />
+        </g>
+      )
+    case 'computer':
+      return (
+        <g>
+          <rect x="-24" y="-24" width="48" height="34" rx="3" fill="#2b2b33" />
+          <rect x="-20" y="-20" width="40" height="26" fill="#9fd3f0" />
+          <path d="M-6 10 h12 l3 10 h-18 z" fill="#4a4a55" />
+        </g>
+      )
+    case 'breakfast':
+      return (
+        <g>
+          <ellipse cy="10" rx="30" ry="11" fill="#fffaf0" stroke="#7a6a58" strokeWidth="2" />
+          <ellipse cx="-8" cy="8" rx="11" ry="6" fill="#fff" stroke="#c9965a" />
+          <circle cx="-8" cy="7" r="4" fill="#f2c230" />
+          <rect x="6" y="0" width="16" height="14" rx="4" fill="#c9742f" />
+          <path d="M-6 -6 q-5 -7 0 -13 M6 -8 q-5 -7 0 -13" stroke="#8a8a95" strokeWidth="2" fill="none" />
+        </g>
+      )
+    case 'shower':
+      return (
+        <g>
+          <path d="M22 28 V-22 h-22 v6" stroke="#4a4a55" strokeWidth="4" fill="none" />
+          <path d="M-12 -16 h24 l-4 -6 h-16 z" fill="#4a4a55" />
+          <path d="M-9 -10 l-4 30 M0 -10 v32 M9 -10 l4 30" stroke="#2f6fd0" strokeWidth="2.5" strokeDasharray="5 5" fill="none" />
+        </g>
+      )
+    case 'party':
+      return (
+        <g stroke="#3a2f25" strokeWidth="1">
+          <path d="M-14 4 L-6 30 M2 0 L-4 30 M16 6 L-2 30" fill="none" />
+          <ellipse cx="-16" cy="-8" rx="10" ry="13" fill="#d64545" />
+          <ellipse cx="2" cy="-13" rx="10" ry="13" fill="#2f6fd0" />
+          <ellipse cx="18" cy="-6" rx="10" ry="13" fill="#f2c230" />
+        </g>
+      )
+  }
 }
 
 /** Cerca: las cosas grandes junto al personaje. Lejos: pequeñas, al fondo de un camino */

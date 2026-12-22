@@ -229,7 +229,7 @@ export const PRESETS: { id: string; label: string; apply: (s: GameState) => Game
         pos: { x: 12, y: 10 },
         defeated: add(b.defeated, ['barrio-m1', 'barrio-m2', 'barrio-m3']),
         keys: { ...b.keys, barrio: 3 },
-        opened: add(b.opened, ['barrio-invite', 'barrio-photo', 'barrio-likes', 'party-started', 'party-cake', 'party-balloons', 'party-radio', 'party-ready']),
+        opened: add(b.opened, ['barrio-invite', 'barrio-photo', 'barrio-likes', 'barrio-ing', 'barrio-have', 'party-started', 'party-cake', 'party-balloons', 'party-radio', 'party-ready']),
         seenLesson: add(b.seenLesson, ['barrio', 'present-simple', 'likes', 'can', 'present-continuous']),
       }
     },

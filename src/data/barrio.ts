@@ -50,6 +50,22 @@ export const BARRIO_REQUIREMENTS: Requirement[] = [
       es: '¿Familia? ¿Qué familia? ¡No tengo familia! Muéstrame una foto, si puedes.',
     },
   },
+  {
+    id: 'barrio-ing',
+    name: 'el juego de Lucy (en el parque)',
+    line: {
+      text: 'I watch TV every day. I am watching TV now. Every day... now... It is all the same! Do YOU know the difference? Ask Lucy!',
+      es: 'Veo televisión todos los días. Estoy viendo televisión ahora. Todos los días... ahora... ¡Es lo mismo! ¿TÚ sabes la diferencia? ¡Pregúntale a Lucy!',
+    },
+  },
+  {
+    id: 'barrio-have',
+    name: 'el juego de Emma (en la casa de Leo)',
+    line: {
+      text: 'I have got breakfast. I have got a shower. I have got fun! What? Is that wrong? Ask Emma!',
+      es: '(Lo dice mal: desayunar, ducharse y divertirse van sin "got"). ¿Qué? ¿Está mal? ¡Pregúntale a Emma!',
+    },
+  },
 ]
 
 export const BARRIO: SceneDef = {
@@ -87,13 +103,15 @@ export const BARRIO: SceneDef = {
     { label: `Llaves ${s.keys.barrio ?? 0}/3`, done: (s.keys.barrio ?? 0) >= 3 },
     { label: 'Invitación', done: s.opened.includes('barrio-invite') },
     { label: 'Foto de familia', done: s.opened.includes('barrio-photo') },
+    { label: 'Juego de Lucy', done: s.opened.includes('barrio-ing') },
+    { label: 'Juego de Emma', done: s.opened.includes('barrio-have') },
     ...(s.opened.includes('party-started') && !s.opened.includes('barrio-photo')
       ? [{ label: `Fiesta ${['cake', 'balloons', 'radio'].filter((it) => s.opened.includes(`party-${it}`)).length}/3`, done: s.opened.includes('party-ready') }]
       : []),
   ],
   intro: {
     first:
-      'Green Street, el barrio de Leo. Tu casa también está aquí, en Park Street... pero la puerta está cerrada y tu hermano Nick no abre. Tres vecinos hechizados tienen los pedazos de la llave. Visita a la familia de Leo: hoy es su cumpleaños.',
+      'Green Street, el barrio de Leo. Tu casa también está aquí, en Park Street... pero la puerta está cerrada y tu hermano Nick no abre. Tres vecinos hechizados tienen los pedazos de la llave. Visita a la familia de Leo (hoy es su cumpleaños), y juega con su hermana Emma y con Lucy en el parque.',
     later: 'Visita las casas, cruza Green Street por la cebra y busca la fiesta de Leo en el parque.',
   },
   epilogue: 'barrio-epilogue',
