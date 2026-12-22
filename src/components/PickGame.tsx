@@ -7,11 +7,12 @@ import { NPCS } from '../data/npcs'
 import { FRIENDS } from '../data/friends'
 
 /**
- * Minijuego de elegir mirando un dibujo (A1). Sirve para cuatro juegos:
+ * Minijuego de elegir mirando un dibujo (A1). Sirve para cinco juegos:
  *  · "Whose is it?" (Mr. Brown, biblioteca): el posesivo con 's (Leo's bag) y la trampa 's = is.
  *  · "One or Many?" (Ben, patio): this + is / these + are, y el plural con -s.
  *  · "This, that, these, those" (Olivia, tienda de la ciudad): cerca o lejos, una o varias.
  *  · "Every day or right now?" (Lucy, parque del barrio): presente simple (sin -ing) o continuo (am / is / are + -ing).
+ *  · "Have got or have?" (Emma, casa de Leo): tener (have got = have) frente a las actividades (solo have).
  * Primero el personaje explica la regla con una pizarra corta y después vienen las rondas.
  */
 
@@ -24,7 +25,13 @@ type Prop = 'guitar' | 'pan' | 'book' | 'ball' | 'zzz'
 /** Alguien haciendo algo, con la marca de cuándo: rutina (calendario) o ahora mismo (reloj) */
 type Act = { who: string; prop: Prop; now?: boolean; when: string }
 
+type Item = 'guitar' | 'ball' | 'bike' | 'dog' | 'cat' | 'computer' | 'breakfast' | 'shower' | 'party'
+
+/** Algo que alguien tiene ("es suyo") o una actividad con have ("lo hace"); missing: tachado, no lo tiene */
+type Have = { who: string; item: Item; action?: boolean; missing?: boolean }
+
 type Round = {
+  have?: Have
   act?: Act
   thing?: Thing
   count?: number
@@ -43,7 +50,7 @@ type Round = {
   say: string
 }
 
-export type PickGameId = 'whose' | 'many' | 'these' | 'ing'
+export type PickGameId = 'whose' | 'many' | 'these' | 'ing' | 'have'
 
 const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: string; intro: Line[]; rounds: Round[]; outro: Line; finish: string }> = {
   whose: {
@@ -139,6 +146,32 @@ const GAMES: Record<PickGameId, { npc: string; voice: 'male' | 'female'; title: 
     outro: { text: 'You did it! I play every day, and today I am playing with you. Woof! My dog is happy too.', es: '¡Lo lograste! Juego todos los días, y hoy tengo muy buena compañía. ¡Guau! Mi perro también está feliz.' },
     finish: 'Terminar el juego',
   },
+  have: {
+    npc: 'emma',
+    voice: 'female',
+    title: 'Casa de Leo · ¿Have got o have?',
+    intro: [
+      { text: "Hi! I'm Emma. I have got a guitar. I have a guitar. It is the same!", es: 'Para decir lo que TIENES, "have got" y "have" significan lo mismo. Con he, she, it: has got y has.', board: ['TENER', 'I have got a guitar.', '= I have a guitar.'] },
+      { text: "To say no: I haven't got a dog. Or: I don't have a dog.", es: "La negación cambia según cuál uses: haven't got / hasn't got, o don't have / doesn't have. No se mezclan.", board: ["I haven't got a dog.", "I don't have a dog."] },
+      { text: 'Questions: Have you got a pet? Yes, I have. Do you have a pet? Yes, I do.', es: 'La pregunta y la respuesta corta van en pareja: con got se responde con have; sin got, con do.', board: ['Have you got…? Yes, I have.', 'Do you have…? Yes, I do.'] },
+      { text: 'But careful! Breakfast, a shower, fun: these are activities. Only HAVE, never have got.', es: 'Cuando "have" es una actividad (desayunar, ducharse, divertirse) no es tener: va sin got.', board: ['ACTIVIDAD → sin got', 'I have breakfast.', 'She has a shower.'] },
+    ],
+    rounds: [
+      { have: { who: 'emma', item: 'guitar' }, ask: 'I ___ a new guitar.', askEs: 'Tengo una guitarra nueva.', options: ['have got', 'has got', 'am got'], answer: 0, tip: 'Es algo que tienes. Con "I": have got.', say: 'I have got a new guitar.' },
+      { have: { who: 'leo', item: 'bike' }, ask: 'Leo ___ a red bike.', askEs: 'Leo tiene una bicicleta roja.', options: ['have got', 'has got', 'is have'], answer: 1, tip: 'Leo es "he": has got.', say: 'Leo has got a red bike.' },
+      { have: { who: 'emma', item: 'breakfast', action: true }, ask: 'I ___ breakfast at seven.', askEs: 'Desayuno a las siete.', options: ['have got', 'have', 'has'], answer: 1, tip: 'Desayunar es una actividad: solo "have", sin got.', say: 'I have breakfast at seven.' },
+      { have: { who: 'leo', item: 'cat', missing: true }, ask: 'Leo ___ a cat. He has got a dog.', askEs: 'Leo no tiene gato. Tiene un perro.', options: ["doesn't got", "hasn't got", "haven't got"], answer: 1, tip: "Con \"he\": hasn't got.", say: "Leo hasn't got a cat. He has got a dog." },
+      { have: { who: 'emma', item: 'computer', missing: true }, ask: 'I ___ a computer.', askEs: 'No tengo computador.', options: ["don't have", "don't got", "haven't have"], answer: 0, tip: "Sin got, se niega con don't: I don't have.", say: "I don't have a computer." },
+      { have: { who: 'leo', item: 'cat' }, ask: '___ you got a pet?', askEs: 'Le preguntas a Leo: ¿tienes mascota?', options: ['Do', 'Have', 'Are'], answer: 1, tip: 'La frase lleva "got": Have you got...?', say: 'Have you got a pet?' },
+      { have: { who: 'leo', item: 'cat' }, ask: '___ you have a pet?', askEs: 'La misma pregunta, sin "got".', options: ['Do', 'Have', 'Are'], answer: 0, tip: 'Sin "got" la pregunta lleva Do: Do you have...?', say: 'Do you have a pet?' },
+      { card: 'Have you got a ball?', ask: 'Answer: yes.', askEs: 'Responde que sí.', options: ['Yes, I do.', 'Yes, I have.', 'Yes, I have got.'], answer: 1, tip: 'La pregunta empieza con Have: Yes, I have. (sin got)', say: 'Yes, I have.' },
+      { card: 'Do you have a ball?', ask: 'Answer: yes.', askEs: 'Responde que sí.', options: ['Yes, I have.', 'Yes, I does.', 'Yes, I do.'], answer: 2, tip: 'La pregunta empieza con Do: Yes, I do.', say: 'Yes, I do.' },
+      { have: { who: 'leo', item: 'shower', action: true }, ask: 'Leo ___ a shower every morning.', askEs: 'Leo se ducha todas las mañanas.', options: ['has got', 'have', 'has'], answer: 2, tip: 'Ducharse es una actividad: sin got. Con "he": has.', say: 'Leo has a shower every morning.' },
+      { have: { who: 'emma', item: 'party', action: true }, ask: 'Fix it: "We have got fun at parties."', askEs: 'Corrígelo: divertirse es una actividad.', options: ['We have fun at parties.', 'We has fun at parties.', 'We are have fun at parties.'], answer: 0, tip: '"Have fun" va sin got. Con "we": have.', say: 'We have fun at parties.' },
+    ],
+    outro: { text: 'Great! Now you have got a new rule in your head. And we have fun!', es: '¡Genial! Ahora tienes una regla nueva en la cabeza. ¡Y nos divertimos!' },
+    finish: 'Terminar el juego',
+  },
 }
 
 export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: boolean) => void }) {
@@ -185,6 +218,8 @@ export function PickGame({ game, onClose }: { game: PickGameId; onClose: (done: 
           <Board lines={line.board ?? (done ? ['Good job!'] : ['Listen...'])} />
         ) : round.card ? (
           <Board lines={[round.card]} big />
+        ) : round.have ? (
+          <HaveScene key={r} {...round.have} />
         ) : round.act ? (
           <ActScene key={r} {...round.act} />
         ) : round.place ? (
@@ -314,6 +349,89 @@ function PropIcon({ prop }: { prop: Prop }) {
       return <Icon thing="book" />
     case 'ball':
       return <Icon thing="ball" />
+  }
+}
+
+/** Una persona y algo suyo, o algo que hace. El letrero marca la diferencia que enseña el juego */
+function HaveScene({ who, item, action, missing }: Have) {
+  const font = 'Fredoka, Nunito, system-ui, sans-serif'
+  return (
+    <g className="anim-fade-in">
+      {/* Emma ya está dibujada a la izquierda: no se repite */}
+      {who !== 'emma' && (
+        <g transform="translate(98 26) scale(1.45)">
+          <SpriteBody look={NPCS[who]?.look ?? FRIENDS[who].look} />
+        </g>
+      )}
+      <g transform="translate(216 58)">
+        <ItemIcon item={item} />
+        {missing && <path d="M-30 -30 L30 30 M30 -30 L-30 30" stroke="#a3342b" strokeWidth="6" strokeLinecap="round" />}
+      </g>
+      <text x="216" y="114" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a2f25" fontFamily={font}>{action ? 'actividad: lo hace' : missing ? 'no lo tiene' : 'cosa: es suya'}</text>
+    </g>
+  )
+}
+
+function ItemIcon({ item }: { item: Item }) {
+  switch (item) {
+    case 'guitar':
+    case 'ball':
+      return <PropIcon prop={item} />
+    case 'dog':
+    case 'cat':
+      return (
+        <g fill={item === 'dog' ? '#9a6a3a' : '#7a7a85'} stroke="#3a2f25" strokeWidth="1.5">
+          {item === 'cat' ? <path d="M-18 -10 L-15 -28 L-4 -18 M18 -10 L15 -28 L4 -18" /> : <path d="M-14 -16 q-16 2 -10 24 M14 -16 q16 2 10 24" strokeWidth="7" stroke="#6a4522" fill="none" />}
+          <circle r="19" />
+          <circle cx="-7" cy="-4" r="2.5" fill="#111" />
+          <circle cx="7" cy="-4" r="2.5" fill="#111" />
+          <path d="M-3 4 h6 l-3 4 z" fill="#111" />
+          {item === 'cat' && <path d="M-8 8 l-18 -2 M-8 11 l-17 5 M8 8 l18 -2 M8 11 l17 5" fill="none" />}
+        </g>
+      )
+    case 'bike':
+      return (
+        <g fill="none" stroke="#3a2f25" strokeWidth="3">
+          <circle cx="-20" cy="12" r="14" />
+          <circle cx="20" cy="12" r="14" />
+          <path d="M-20 12 L-6 -8 L12 -8 L20 12 M-6 -8 L2 12 L-20 12 M2 12 L12 -8 L9 -18 L17 -18 M-6 -8 L-10 -15 h8" stroke="#d64545" />
+        </g>
+      )
+    case 'computer':
+      return (
+        <g>
+          <rect x="-24" y="-24" width="48" height="34" rx="3" fill="#2b2b33" />
+          <rect x="-20" y="-20" width="40" height="26" fill="#9fd3f0" />
+          <path d="M-6 10 h12 l3 10 h-18 z" fill="#4a4a55" />
+        </g>
+      )
+    case 'breakfast':
+      return (
+        <g>
+          <ellipse cy="10" rx="30" ry="11" fill="#fffaf0" stroke="#7a6a58" strokeWidth="2" />
+          <ellipse cx="-8" cy="8" rx="11" ry="6" fill="#fff" stroke="#c9965a" />
+          <circle cx="-8" cy="7" r="4" fill="#f2c230" />
+          <rect x="6" y="0" width="16" height="14" rx="4" fill="#c9742f" />
+          <path d="M-6 -6 q-5 -7 0 -13 M6 -8 q-5 -7 0 -13" stroke="#8a8a95" strokeWidth="2" fill="none" />
+        </g>
+      )
+    case 'shower':
+      return (
+        <g>
+          <path d="M22 28 V-22 h-22 v6" stroke="#4a4a55" strokeWidth="4" fill="none" />
+          <path d="M-12 -16 h24 l-4 -6 h-16 z" fill="#4a4a55" />
+          <path d="M-9 -10 l-4 30 M0 -10 v32 M9 -10 l4 30" stroke="#2f6fd0" strokeWidth="2.5" strokeDasharray="5 5" fill="none" />
+        </g>
+      )
+    case 'party':
+      return (
+        <g stroke="#3a2f25" strokeWidth="1">
+          <path d="M-14 4 L-6 30 M2 0 L-4 30 M16 6 L-2 30" fill="none" />
+          <ellipse cx="-16" cy="-8" rx="10" ry="13" fill="#d64545" />
+          <ellipse cx="2" cy="-13" rx="10" ry="13" fill="#2f6fd0" />
+          <ellipse cx="18" cy="-6" rx="10" ry="13" fill="#f2c230" />
+        </g>
+      )
   }
 }
 

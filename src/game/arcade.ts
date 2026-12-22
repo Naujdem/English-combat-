@@ -23,7 +23,7 @@ const KINDS: Partial<Record<NonNullable<NpcTask['activity']>, string>> = {
   textonly: 'Text Only', fineprint: 'The Fine Print', music: 'Music Challenge', whatif: 'What If…', factcheck: 'Fact Check',
 }
 
-export type LooseGame = 'where' | 'whose' | 'many' | 'these' | 'ing' | 'coach' | 'sports' | 'library' | 'directions' | 'cafe'
+export type LooseGame = 'where' | 'whose' | 'many' | 'these' | 'ing' | 'have' | 'coach' | 'sports' | 'library' | 'directions' | 'cafe'
 
 type Base = { id: string; level: ArcadeLevel; kind: string; title: string; place: string; unlocked: (s: GameState) => boolean }
 export type ArcadeEntry = Base & ({ task: NpcTask; sceneId: string; loose?: undefined } | { loose: LooseGame; task?: undefined })
@@ -52,6 +52,7 @@ const LOOSE: ArcadeEntry[] = [
   loose('cafe', 'Café order', 'city-coffee', 'city'),
   loose('these', 'This, that, these, those', 'city-these', 'city'),
   loose('ing', '¿Con -ing o sin -ing?', 'barrio-ing', 'barrio'),
+  loose('have', '¿Have got o have?', 'barrio-have', 'barrio'),
 ]
 
 function levelOfScene(id: string): ArcadeLevel {

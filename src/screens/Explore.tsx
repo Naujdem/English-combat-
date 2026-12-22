@@ -193,6 +193,7 @@ const PICK_END = {
   many: { flag: 'school-many', who: 'Ben', line: 'Good game! You are a great player!', es: '¡Buen juego! ¡Juegas muy bien!' },
   these: { flag: 'city-these', who: 'Olivia', line: 'Great job! That was perfect!', es: '¡Muy bien! ¡Eso estuvo perfecto!' },
   ing: { flag: 'barrio-ing', who: 'Lucy', line: 'Yay! You are learning fast!', es: '¡Bien! ¡Estás aprendiendo rápido!' },
+  have: { flag: 'barrio-have', who: 'Emma', line: 'Well done! You have got it!', es: '¡Muy bien! ¡Lo entendiste!' },
 }
 
 export function Explore({ state, update, onBattle, onWorld }: { state: GameState; update: Update; onBattle: (enemyId: string) => void; onWorld: () => void }) {
@@ -265,7 +266,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
   const doorOpen = bossDoorOpen(state, scene)
   const hasBoss = scene.entities.some((e) => e.type === 'boss')
   const keys = state.keys[scene.id] ?? 0
-  const [activity, setActivity] = useState<'vocab' | 'reading' | 'registration' | 'sports' | 'timetable' | 'where' | 'whose' | 'many' | 'these' | 'ing' | 'coach' | 'directions' | 'cafe' | 'sorry' | null>(null)
+  const [activity, setActivity] = useState<'vocab' | 'reading' | 'registration' | 'sports' | 'timetable' | 'where' | 'whose' | 'many' | 'these' | 'ing' | 'have' | 'coach' | 'directions' | 'cafe' | 'sorry' | null>(null)
   const boardNext = nextSession(state.opened, state.defeated)
   const npcTurn = useRef<Record<string, number>>({})
   // La traducción de lo que dicen los personajes se ve solo si se pide
@@ -495,6 +496,12 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         if (e.id === 'lucy' && !state.opened.includes('barrio-ing')) {
           setMsg(null)
           setActivity('ing')
+          return
+        }
+        // Emma en su casa: have got frente a have
+        if (e.id === 'emma' && !state.opened.includes('barrio-have')) {
+          setMsg(null)
+          setActivity('have')
           return
         }
         if (pend?.blocked && pend.task.requires?.text) {
@@ -946,6 +953,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
                   (e.id === 'ben' && scene.id === 'school' && !state.opened.includes('school-many')) ||
                   (e.id === 'olivia' && !state.opened.includes('city-these')) ||
                   (e.id === 'lucy' && !state.opened.includes('barrio-ing')) ||
+                  (e.id === 'emma' && !state.opened.includes('barrio-have')) ||
                   (e.id === 'rosa' && !state.opened.includes('city-map')) ||
                   (e.id === 'lily' && !state.opened.includes('city-coffee')) ||
                   (e.id === 'mia' && !state.opened.includes('city-sorry')) ||
@@ -1295,7 +1303,7 @@ export function Explore({ state, update, onBattle, onWorld }: { state: GameState
         </Overlay>
       )}
 
-      {(activity === 'whose' || activity === 'many' || activity === 'these' || activity === 'ing') && (
+      {(activity === 'whose' || activity === 'many' || activity === 'these' || activity === 'ing' || activity === 'have') && (
         <Overlay>
           <PickGame
             game={activity}

@@ -60,7 +60,8 @@ function LooseArcadeGame({ game, state, onClose }: { game: LooseGame; state: Gam
     case 'whose':
     case 'many':
     case 'these':
-    case 'ing': return <PickGame game={game} onClose={onClose} />
+    case 'ing':
+    case 'have': return <PickGame game={game} onClose={onClose} />
     case 'coach': return <CoachSays look={heroLook(state)} onClose={onClose} />
     case 'sports': return <VocabActivity state={practice} words={SPORTS_VOCAB} place="Patio · Coach Mike" title="Palabras de deportes" rewardText="Repaso completado." onClose={onClose} />
     case 'library': return <VocabActivity state={practice} rewardText="Repaso completado." onClose={onClose} />
