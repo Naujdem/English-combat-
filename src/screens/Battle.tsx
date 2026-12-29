@@ -548,10 +548,22 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
   }
   const [interlude, setInterlude] = useState<{ text: string; es?: string } | null>(null)
   // Revancha: las preguntas falladas al perder la vez anterior salen primero, con las opciones en otro orden
-  const [again, setAgain] = useState<Question[]>(() => toQuestions(state.rematch?.[enemy.id] ?? []).slice(1))
+  // Si el juego se cerró en pleno combate, lo pendiente vuelve desde la partida guardada
+  const [saved] = useState(() =>
+    (battle.pending ?? []).flatMap((p) => {
+      const found = questionById(p.id)
+      return found ? [{ q: found, n: p.n }] : []
+    }),
+  )
+  // Ya solo quedan las pendientes: se empieza directamente por ellas
+  const due = saved.length > 0 && saved.length >= battle.enemyHp
+  const [again, setAgain] = useState<Question[]>(() => (saved.length ? [] : toQuestions(state.rematch?.[enemy.id] ?? []).slice(1)))
+  // La pregunta en pantalla es una pendiente (de una falla o de la revancha) que aún no se responde
+  const [owed, setOwed] = useState(() => due || (!saved.length && toQuestions(state.rematch?.[enemy.id] ?? []).length > 0))
   const [q, setQ] = useState<Question>(() => {
-    const first = toQuestions(state.rematch?.[enemy.id] ?? [])[0]
-    return first ? reshuffle(first) : pick(battle.enemyHp, [])
+    if (due) return reshuffle(saved[0].q)
+    const first = saved.length ? undefined : toQuestions(state.rematch?.[enemy.id] ?? [])[0]
+    return first ? reshuffle(first) : pick(battle.enemyHp, saved.map((p) => p.q.id))
   })
   useEffect(() => {
     if (state.rematch?.[enemy.id]) update((s) => { const r = { ...s.rematch }; delete r[enemy.id]; return { ...s, rematch: r } })
@@ -564,7 +576,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
   const [hitText, setHitText] = useState<{ who: 'hero' | 'enemy'; n: number; text: string } | null>(null)
   const [hint, setHint] = useState(false)
   // Preguntas falladas en este combate: Leo propone practicarlas si pierdes
-  const [failed, setFailed] = useState<string[]>([])
+  const [failed, setFailed] = useState<string[]>(() => saved.map((p) => p.q.id))
   const [practice, setPractice] = useState(false)
   // Al fallar: primero se ve el golpe; la explicación de Leo sube desde abajo un momento después
   const [fbReady, setFbReady] = useState(false)
@@ -572,8 +584,17 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
   // Preguntas falladas: vuelven al final del combate. A la tercera vez que fallas la misma, Leo la explica
   // Cada fallo deja un "pendiente" con cuántas veces se falló; vuelve la misma pregunta, con las opciones en otro orden.
   // Cada pregunta vale un punto de vida del enemigo: no cae hasta que se acierten todas
-  const [retry, setRetry] = useState<{ q: Question; n: number }[]>([])
-  const [slotFails, setSlotFails] = useState(0)
+  const [retry, setRetry] = useState<{ q: Question; n: number }[]>(() => (due ? saved.slice(1) : saved))
+  const [slotFails, setSlotFails] = useState(() => (due ? saved[0].n : 0))
+  useEffect(() => {
+    const pending = [
+      ...(owed ? [{ id: q.id, n: slotFails }] : []),
+      ...retry.map((r) => ({ id: r.q.id, n: r.n })),
+      ...again.map((x) => ({ id: x.id, n: 0 })),
+    ]
+    update((s) => (s.battle ? { ...s, battle: { ...s.battle, pending } } : s))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retry, again, q, owed])
   const [explain, setExplain] = useState(false)
   const wrongShown = (phase === 'feedback' || phase === 'lost') && !correct && (explain || phase === 'lost')
   const quietWrong = phase === 'feedback' && !correct && !explain
@@ -591,6 +612,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
 
   function resolve(ok: boolean) {
     setCorrect(ok)
+    setOwed(false)
     // Cuaderno de errores: se anota lo que fallas y se borra cuando lo aciertas
     update((s) =>
       recordAnswer(
@@ -654,15 +676,18 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
       setQ(reshuffle(queue[0]))
       setAgain(queue.slice(1))
       setSlotFails(0)
+      setOwed(true)
     } else if (retry.length > 0 && left <= retry.length) {
       // Las falladas salen al final: cuando lo que le queda al enemigo alcanza justo para repetirlas todas
       const { q: missed, n } = retry[0]
       setQ(reshuffle(missed))
       setSlotFails(n)
       setRetry(retry.slice(1))
+      setOwed(true)
     } else {
-      setQ(pick(left, nextUsed))
+      setQ(pick(left, [...nextUsed, ...retry.map((r) => r.q.id)]))
       setSlotFails(0)
+      setOwed(false)
     }
     setExplain(false)
     setInterlude(null)
@@ -773,6 +798,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
       const queue = toQuestions(pendingIds())
       setFailed([])
       setAgain(queue.slice(1))
+      setOwed(queue.length > 0)
       setQ(queue[0] ? reshuffle(queue[0]) : pick(enemy.hp, nextUsed))
       setExplain(false)
       setInterlude(null)

@@ -295,7 +295,13 @@ export type GameState = {
   /** Misión de objetos perdidos de la escuela */
   lostFound: { started: boolean; carrying: string | null; picked: string[]; returned: string[] }
   seenLesson: string[]
-  battle: { enemyId: string; enemyHp: number; returnTo: { x: number; y: number } } | null
+  battle: {
+    enemyId: string
+    enemyHp: number
+    returnTo: { x: number; y: number }
+    /** Preguntas que faltan por repetir (se guardan por si se cierra el juego en pleno combate) */
+    pending?: { id: string; n: number }[]
+  } | null
   /** Frases propias de los exámenes de cada época (presente, pasado, futuro) */
   writings?: Record<string, string[]>
   /** B1: recuerdo en curso (entrar, salir, despertar). Sin valor = no hay recuerdo (game/memory.ts) */
