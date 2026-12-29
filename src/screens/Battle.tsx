@@ -570,7 +570,8 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
   const [fbReady, setFbReady] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   // Preguntas falladas: vuelven al final del combate. A la tercera vez que fallas la misma, Leo la explica
-  // Cada fallo deja un "pendiente" con cuántas veces se falló; al volver, sale una pregunta parecida
+  // Cada fallo deja un "pendiente" con cuántas veces se falló; vuelve la misma pregunta, con las opciones en otro orden.
+  // Cada pregunta vale un punto de vida del enemigo: no cae hasta que se acierten todas
   const [retry, setRetry] = useState<{ q: Question; n: number }[]>([])
   const [slotFails, setSlotFails] = useState(0)
   const [explain, setExplain] = useState(false)
@@ -644,19 +645,6 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
     setHint(false)
   }
 
-  /**
-   * Para repetir una pregunta fallada: otra del mismo tema y tipo (si hay una sin usar);
-   * si no, la misma con las opciones en otro orden. Así no se acierta solo por descarte.
-   */
-  function similar(missed: Question, usedIds: string[]): Question {
-    const p = poolAt(state.battle?.enemyHp ?? battle.enemyHp)
-    const kind = missed.kind ?? 'fill'
-    const alt = pickQuestion([missed.topic], [kind], [...usedIds, missed.id], [], p.tags ?? [], undefined, enemy.onlyTags)
-    const fresh = alt && alt.id !== missed.id && !usedIds.includes(alt.id) && (alt.kind ?? 'fill') === kind && !!alt.audio === !!missed.audio
-    if (fresh) return alt
-    return reshuffle(missed)
-  }
-
   function nextQuestion(queue: Question[] = again) {
     const nextUsed = [...used, q.id]
     setUsed(nextUsed)
@@ -669,7 +657,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
     } else if (retry.length > 0 && left <= retry.length) {
       // Las falladas salen al final: cuando lo que le queda al enemigo alcanza justo para repetirlas todas
       const { q: missed, n } = retry[0]
-      setQ(similar(missed, nextUsed))
+      setQ(reshuffle(missed))
       setSlotFails(n)
       setRetry(retry.slice(1))
     } else {
@@ -682,6 +670,11 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
     setBlocked(false)
     setHint(false)
     setPhase('ask')
+  }
+
+  /** Lo que falta por acertar: es lo que vuelve al reintentar. Nunca supera la vida del enemigo */
+  function pendingIds() {
+    return [...new Set([...retry.map((r) => r.q.id), ...again.map((x) => x.id)])]
   }
 
   function win() {
@@ -758,7 +751,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
       if (phase === 'lost') {
         // Con Leo no se pierde nada: se vuelve a intentar con la vida llena
         update((s) => ({ ...s, hp: s.maxHp, battle: s.battle ? { ...s.battle, enemyHp: enemy.hp } : null }))
-        const queue = toQuestions(failed)
+        const queue = toQuestions(pendingIds())
         setRetry([])
         setFailed([])
         nextQuestion(queue)
@@ -777,7 +770,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
       setRetry([])
       setSlotFails(0)
       // Las falladas vuelven primero en el nuevo intento
-      const queue = toQuestions(failed)
+      const queue = toQuestions(pendingIds())
       setFailed([])
       setAgain(queue.slice(1))
       setQ(queue[0] ? reshuffle(queue[0]) : pick(enemy.hp, nextUsed))
@@ -791,7 +784,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
     }
     if (phase === 'lost') {
       // Lo fallado se guarda para la revancha contra este enemigo
-      const ids = [...new Set(failed)]
+      const ids = pendingIds()
       update((s) => ({ ...s, hp: s.maxHp, pos: { ...scene.start }, battle: null, screen: 'explore', rematch: ids.length ? { ...s.rematch, [enemy.id]: ids } : s.rematch }))
     } else if (enemy.kind === 'boss') {
       // Al vencer al jefe viene el final del capítulo
@@ -898,6 +891,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
         <Panel className="px-3 py-1.5">
           <p className="truncate font-display text-[15px]">{enemy.name}</p>
           <div className="mt-1.5"><Bar value={battle.enemyHp} max={enemy.hp} color={enemy.kind === 'boss' ? '#a07cd0' : enemy.kind === 'trainer' ? '#3b9d5d' : '#d64545'} label="Vida del enemigo" /></div>
+          <p className="mt-1 text-[11px] text-paper/50">Preguntas por acertar: {battle.enemyHp}{retry.length > 0 ? ` · ${retry.length} por repetir` : ''}</p>
           {enemy.phases && <p className="mt-1 text-[11px] text-paper/50">Fase {phaseAt(battle.enemyHp) + 1} de {enemy.phases.length}{enemy.phases[phaseAt(battle.enemyHp)].title ? ` · ${enemy.phases[phaseAt(battle.enemyHp)].title}` : ''}</p>}
         </Panel>
       </div>
@@ -986,7 +980,7 @@ export function Battle({ state, update, onExit }: { state: GameState; update: Up
         <Panel className={`anim-fade-in ${phase === 'ask' ? 'border-gold/60 shadow-[0_0_0_3px_rgba(224,165,38,0.12)]' : ''}`}>
           {phase === 'ask' && slotFails > 0 && (
             <p className="mb-2 rounded-lg bg-danger/15 px-2 py-1 text-xs font-semibold text-[#f3b0b0]">
-              Otra vez: una pregunta como la que fallaste {slotFails === 1 ? 'una vez' : `${slotFails} veces`}.{slotFails === 2 ? ' Si fallas de nuevo, Leo te la explica.' : ''}
+              Otra vez: la pregunta que fallaste {slotFails === 1 ? 'una vez' : `${slotFails} veces`}.{slotFails === 2 ? ' Si fallas de nuevo, Leo te la explica.' : ''}
             </p>
           )}
           {wasMistake && phase === 'ask' && !slotFails && (
