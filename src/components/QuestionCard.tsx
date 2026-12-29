@@ -10,6 +10,7 @@ import { sentenceRoles, tileStyle } from './Grammar'
 import { Tappable } from './Words'
 import { hear, micErrorText, speechScore } from '../game/mic'
 import { sfx } from '../game/sfx'
+import { registerReportQuestion } from '../game/reports'
 
 /** Desordena índices 0..n-1 asegurando que no queden en el orden correcto */
 function shuffled(n: number): number[] {
@@ -63,6 +64,8 @@ export function QuestionCard({
   reveal?: boolean
 }) {
   const kind = q.kind ?? 'fill'
+  // Botón "?" de reportes: así sabe qué pregunta se está viendo
+  useEffect(() => registerReportQuestion(q, correctSentence(q)), [q])
   const [order] = useState(() => shuffled(q.options.length))
   const [placed, setPlaced] = useState<number[]>([])
   const [picked, setPicked] = useState<number | null>(null)

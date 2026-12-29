@@ -45,7 +45,7 @@ await page.reload()
 await page.waitForTimeout(500)
 
 const BASE = /^(Mapa|Amigos|Mochila.*|Usar joystick|Usar flechas|Arriba|Izquierda|Abajo|Derecha)$/
-const IGN = /^(Salir|Saltar guía|Atrás|Traducir|Ocultar.*|Escuchar.*|↶ Deshacer|Borrar|Pista de Leo|Menú|Cerrar)$/
+const IGN = /^(Salir|Saltar guía|Atrás|Traducir|Ocultar.*|Escuchar.*|↶ Deshacer|Borrar|Pista de Leo|Menú|Cerrar|Reportar un problema.*)$/
 
 async function ui() {
   return await page.evaluate(() => {
